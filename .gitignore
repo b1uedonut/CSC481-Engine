@@ -3,3 +3,5 @@
 ################################################################################
 
 /GameEngine/.vs
+/GameEngine/x64/Debug
+/GameEngine/GameEngine/x64/Debug
