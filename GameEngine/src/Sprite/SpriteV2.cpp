@@ -1,12 +1,15 @@
-#include <SDL3/SDL.h>
-#include <SDL3_image/SDL_image.h>
-#include <SDL3/SDL_main.h>
-#include <SpriteV2.h>
+//#include <SDL3/SDL.h>
+//#include <SDL3_image/SDL_image.h>
+//#include <SDL3/SDL_main.h>
+#include "SpriteV2.h"
 #include <string>
 
 
 Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int frameHeight, int animationDelay, SDL_Renderer* renderer) {
 	Sprite* newSprite = (Sprite*)malloc(sizeof(Sprite));
+    if (!newSprite) {
+        return NULL;
+    }
 	newSprite->pngPath = pngPath;
 	newSprite->frameCount = frameCount;
 	newSprite->frameWidth = frameWidth;
@@ -66,6 +69,12 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
         sprite->currentFrame = 0;
     }
 
+    //Set Background to White
+    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
+    //Clear Screen
+    SDL_RenderClear(renderer);
+
     // Source (src) Rectangle is capturing the image from the spritesheet
     SDL_FRect srcRect = { /* x(position), y(position), width, height */
         (float)(sprite->currentFrame * sprite->frameWidth),
@@ -83,5 +92,7 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
     };
 
     SDL_RenderTexture(renderer, sprite->texture, &srcRect, &dstRect);
+
+    SDL_RenderPresent(renderer);
 
 }

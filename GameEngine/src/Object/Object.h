@@ -1,5 +1,5 @@
 
-//#include "Sprite/Sprites.h"
+#include "../Sprite/SpriteV2.h"
 
 typedef struct{
 	const char* name;
@@ -7,7 +7,7 @@ typedef struct{
 	int height;
 	int posX;
 	int posY;
-	//Sprites* sRend = nullptr;
+	Sprite* sRend;
 	// bool hasGravity = false;
 	//Physics
 } Object;
@@ -16,4 +16,4 @@ typedef struct{
 Object* createObject(const char* name, int width, int height, int posX, int posY);
 void destroyObject(Object* obj);
 
-//Object* createObject(char* name, int width, int height, Sprites* sRend);
+Object* createObject(const char* name, int width, int height, int posX, int posY, Sprite* sRend);
