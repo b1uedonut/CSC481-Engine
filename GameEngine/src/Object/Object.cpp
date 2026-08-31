@@ -1,23 +1,23 @@
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
 
-struct Object {
-	char* name = nullptr;
-	int width = 0;
-	int height = 0;
-	//SpriteRenderer* sRend = nullptr;
-	// _Bool hasGravity = false;
-	//Physics
-};
+#include "Object.h"
+#include <cstdlib>
 
-public Object* createObject(char* name, int width, int height) {
-	Object* newObject;
+
+Object* createObject(const char* name, int width, int height) {
+	Object* newObject = (Object *) malloc(sizeof(Object));
 	newObject->name = name;
 	newObject->width = width;
 	newObject->height = height;
+	return newObject;
 }
 
-//public Object* createObject(char* name, int width, int height, SpriteRenderer* sRend) {
+void destroyObject(Object* obj) {
+	free(obj);
+}
+
+
+
+//Object* createObject(char* name, int width, int height, Sprites* sRend) {
 //	Object* newObject;
 //	newObject->name = name;
 //	newObject->width = width;

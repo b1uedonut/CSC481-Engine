@@ -1,5 +1,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include "Object/Object.h"
+#include "Sprite/Sprites.h"
 
 const int WINDOW_WIDTH = 512;  /*  Width of the game window to be created*/
 const int WINDOW_HEIGHT = 512; /*  Height of the game window to be created*/
@@ -60,6 +62,9 @@ int main(int argc, char *argv[])
     }
 
     SDL_DestroySurface(surface);
+
+    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT);
+    destroyObject(newObject);
 
 
     state.currentFrame = 0;
