@@ -93,6 +93,6 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
 
     SDL_RenderTexture(renderer, sprite->texture, &srcRect, &dstRect);
 
-    SDL_RenderPresent(renderer);
+    //SDL_RenderPresent(renderer);
 
 }

@@ -88,6 +88,16 @@ int main(int argc, char *argv[])
         
         drawSprite(renderer, newObject->posX, newObject->posY, newObject->sRend);
 
+        SDL_FRect rects[1];
+
+        rects[0].x = 000;
+        rects[0].y = 400;
+        rects[0].w = 512;
+        rects[0].h = 112;
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* white, full alpha */
+        SDL_RenderFillRect(renderer, &rects[0]);
+        SDL_RenderPresent(renderer);
+
      //   // Update animation
      //   state.lastFrameTime += 1;
 
