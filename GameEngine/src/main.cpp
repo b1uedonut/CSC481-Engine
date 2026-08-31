@@ -63,7 +63,7 @@ int main(int argc, char *argv[])
 
     SDL_DestroySurface(surface);
 
-    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT);
+    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0);
     destroyObject(newObject);
 
 
