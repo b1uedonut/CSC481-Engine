@@ -67,6 +67,7 @@ int main(int argc, char *argv[])
     destroyObject(newObject);
 
 
+
     state.currentFrame = 0;
     state.lastFrameTime = 1;
 
