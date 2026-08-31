@@ -6,6 +6,6 @@
     "\\GameEngine\\src\\Object",
     "\\GameEngine\\src\\Sprite"
   ],
-  "SelectedNode": "\\GameEngine\\src\\main.cpp",
+  "SelectedNode": "\\GameEngine\\src\\Object\\Object.cpp",
   "PreviewInSolutionExplorer": false
 }

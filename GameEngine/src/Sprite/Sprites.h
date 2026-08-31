@@ -22,4 +22,4 @@ public:
     Sprite(SDL_Renderer* renderer, const std::string& path, int width, int height, int count, int delay);
     ~Sprite();
     void drawSprite(SDL_Renderer* renderer, float x, float y);
-}
+};

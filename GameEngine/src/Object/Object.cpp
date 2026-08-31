@@ -3,11 +3,15 @@
 #include <cstdlib>
 
 
-Object* createObject(const char* name, int width, int height) {
+Object* createObject(const char* name, int width, int height, int posX, int posY) {
 	Object* newObject = (Object *) malloc(sizeof(Object));
-	newObject->name = name;
-	newObject->width = width;
-	newObject->height = height;
+	if (newObject) {
+		newObject->name = name;
+		newObject->width = width;
+		newObject->height = height;
+		newObject->posX = posX;
+		newObject->posY = posY;
+	}
 	return newObject;
 }
 

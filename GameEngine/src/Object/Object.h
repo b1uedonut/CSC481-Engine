@@ -5,8 +5,10 @@ typedef struct{
 	const char* name;
 	int width;
 	int height;
+	int posX;
+	int posY;
 	//Sprites* sRend = nullptr;
-	// _Bool hasGravity = false;
+	// bool hasGravity = false;
 	//Physics
 } Object;
 
