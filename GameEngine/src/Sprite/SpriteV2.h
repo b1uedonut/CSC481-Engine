@@ -1,3 +1,4 @@
+#pragma once
 #include <SDL3/SDL.h>
 
 typedef struct {
@@ -13,6 +14,6 @@ typedef struct {
 } Sprite;
 
 
-Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int frameHeight, int animationDelay, SDL_Renderer*);
+Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int frameHeight, int animationDelay, SDL_Renderer* renderer);
 void destroySprite(Sprite* sprite);
 void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite);
