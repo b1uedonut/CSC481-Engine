@@ -10,13 +10,6 @@ const int FRAME_WIDTH = 64;   /*  Width of the frame in the spritesheet */
 const int FRAME_HEIGHT = 64;  /*  Height of the frame in the spritesheet */
 const int ANIMATION_DELAY = 100;/* Number of iterations between the animation frames (determines delay) */
 
-///* Struct to store the current state*/
-//struct AppState {
-//    //SDL_Texture *Texture = nullptr;
-//    int currentFrame = 0;
-//    Uint32 lastFrameTime = 0;
-//};
-
 int main(int argc, char *argv[])
 {
     // Initialize the SDL library
@@ -35,40 +28,21 @@ int main(int argc, char *argv[])
         SDL_Quit();
         return 1;
     }
-    
-    // Load the texture from the assets folder
-    //AppState state;
 
-    /* Load the texture into state.Texture */
-
-    //SDL_Surface* surface = nullptr;
     char* png_path = nullptr;
     SDL_asprintf(&png_path, "%s../../Assets/darkworld_character_cainhurst_right.png", SDL_GetBasePath());
-    //surface = SDL_LoadPNG(png_path);
 
-    //if (!surface) {
-    //    SDL_Log("Couldn't load png: %s", SDL_GetError());
-    //    SDL_Quit();
-    //    return 1;
-    //}
+    Sprite* characterSprite = createSprite(png_path, FRAME_COUNT, FRAME_WIDTH, FRAME_HEIGHT, ANIMATION_DELAY, renderer);
 
-    //state.Texture = SDL_CreateTextureFromSurface(renderer, surface);
+    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, characterSprite);
 
-    //// Test to ensure texture was loaded
-    //if (!state.Texture) {
-    //    SDL_Log("Couldn't create texture: %s", SDL_GetError());
-    //    SDL_Quit();
-    //    return 1;
-    //}
 
-    //SDL_DestroySurface(surface);
+    char* png_path_Mossy = nullptr;
+    SDL_asprintf(&png_path_Mossy, "%s../../Assets/darkworld_platform_mossystones_idle.png", SDL_GetBasePath());
 
-    Sprite* newSprite = createSprite(png_path, FRAME_COUNT, FRAME_WIDTH, FRAME_HEIGHT, ANIMATION_DELAY, renderer);
+    Sprite* mossSprite = createSprite(png_path_Mossy, 0, 128, 64, 0, renderer);
 
-    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, newSprite);
-
-    //state.currentFrame = 0;
-    //state.lastFrameTime = 1;
+    Object* mossObj = createObject("moss", FRAME_WIDTH, FRAME_HEIGHT, 100, 200, mossSprite);
 
     // Main game loop condition variable
     bool running = true;
@@ -85,66 +59,19 @@ int main(int argc, char *argv[])
                 running = false;
             }
         }
+        SDL_RenderClear(renderer);
         
         drawSprite(renderer, newObject->posX, newObject->posY, newObject->sRend);
+        drawSprite(renderer, mossObj->posX, mossObj->posY, mossObj->sRend);
 
-        SDL_FRect rects[1];
-
-        rects[0].x = 000;
-        rects[0].y = 400;
-        rects[0].w = 512;
-        rects[0].h = 112;
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);  /* white, full alpha */
-        SDL_RenderFillRect(renderer, &rects[0]);
         SDL_RenderPresent(renderer);
 
-     //   // Update animation
-     //   state.lastFrameTime += 1;
-
-     //   // Change the frame if enough interations performed since the last
-     //   if (state.lastFrameTime > ANIMATION_DELAY) {
-     //       state.currentFrame++;
-     //       state.lastFrameTime = 0;
-     //   }
-     //   if (state.currentFrame >= FRAME_COUNT) {
-     //       state.currentFrame = 0;
-     //   }
-     //   
-     //   // Set Background color to white
-     //   SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-     //   // Clear screen
-     //   SDL_RenderClear(renderer);
-
-
-     //   // Draw the sprite onto the window
-
-	    //// Source (src) Rectangle is capturing the image from the spritesheet
-     //   SDL_FRect srcRect = { /* x(position), y(position), width, height */ 
-     //       (float)(state.currentFrame * FRAME_WIDTH), 
-     //       0.0f, 
-     //       (float)FRAME_WIDTH, 
-     //       (float)FRAME_HEIGHT 
-     //   };
-
-     //   // Destination (dst) Rectangle is drawing the image on the window
-     //   SDL_FRect dstRect = { /* x(position), y(position), width, height */
-     //       0.0f, 
-     //       0.0f, 
-     //       FRAME_WIDTH, 
-     //       FRAME_HEIGHT 
-     //   };
-
-     //   SDL_RenderTexture(renderer, state.Texture, &srcRect, &dstRect);
-
-     //   SDL_RenderPresent(renderer);
     }
 
-    //// Cleaning up the objects
-    //if (state.Texture) {
-    //    SDL_DestroyTexture(state.Texture);
-    //}
     destroySprite(newObject->sRend);
     destroyObject(newObject);
+    destroySprite(mossObj->sRend);
+    destroyObject(mossObj);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
