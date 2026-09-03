@@ -7,6 +7,7 @@ typedef struct{
 	int posX;
 	int posY;
 	Sprite* sRend;
+	SDL_Rect* collisionBox;
 	// bool hasGravity = false;
 	//Physics
 } Object;
