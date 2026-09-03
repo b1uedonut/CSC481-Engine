@@ -1,4 +1,3 @@
-
 #include "../Sprite/SpriteV2.h"
 
 typedef struct{
