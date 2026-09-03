@@ -1,6 +1,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "Object/Object.h"
+#include "Object/ObjectHandler.h"
 #include "Sprite/SpriteV2.h"
 #include "IO/IO.h"
 
@@ -35,7 +36,7 @@ int main(int argc, char *argv[])
 
     Sprite* characterSprite = createSprite(png_path, FRAME_COUNT, FRAME_WIDTH, FRAME_HEIGHT, ANIMATION_DELAY, renderer);
 
-    Object* newObject = createObject("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, characterSprite);
+    Object* newObject = createObjects("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, characterSprite, true);
 
 
     char* png_path_Mossy = nullptr;
@@ -43,7 +44,7 @@ int main(int argc, char *argv[])
 
     Sprite* mossSprite = createSprite(png_path_Mossy, 0, 128, 64, 0, renderer);
 
-    Object* mossObj = createObject("moss", FRAME_WIDTH, FRAME_HEIGHT, 100, 200, mossSprite);
+    Object* mossObj = createObjects("moss", FRAME_WIDTH, FRAME_HEIGHT, 100, 200, mossSprite, false);
 
     // Main game loop condition variable
     bool running = true;
