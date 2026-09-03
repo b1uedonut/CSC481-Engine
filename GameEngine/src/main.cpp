@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include "Object/Object.h"
 #include "Sprite/SpriteV2.h"
+#include "IO/IO.h"
 
 const int WINDOW_WIDTH = 512;  /*  Width of the game window to be created*/
 const int WINDOW_HEIGHT = 512; /*  Height of the game window to be created*/
@@ -57,6 +58,16 @@ int main(int argc, char *argv[])
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
+            }
+            if (event.type == SDL_EVENT_KEY_DOWN) {
+                if (isKeyPressed(SDL_SCANCODE_D))
+                    newObject->posX += 10;
+                if (isKeyPressed(SDL_SCANCODE_A))
+                    newObject->posX -= 10;
+                if (isKeyPressed(SDL_SCANCODE_W))
+                    newObject->posY -= 10;
+                if (isKeyPressed(SDL_SCANCODE_S))
+                    newObject->posY += 10;
             }
         }
         SDL_RenderClear(renderer);
