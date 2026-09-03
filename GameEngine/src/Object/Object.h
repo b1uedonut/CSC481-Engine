@@ -9,6 +9,7 @@ typedef struct{
 	int posY;
 	Sprite* sRend;
 	SDL_FRect* collisionBox;
+	float gravity;
 	// bool hasGravity = false;
 	//Physics
 } Object;
@@ -16,4 +17,4 @@ typedef struct{
 
 void destroyObject(Object* obj);
 
-Object* createObject(const char* name, int width, int height, int posX, int posY, Sprite* sRend);
+Object* createObject(const char* name, int width, int height, int posX, int posY, Sprite* sRend, float gravity);
