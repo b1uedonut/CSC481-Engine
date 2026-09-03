@@ -60,17 +60,27 @@ int main(int argc, char *argv[])
                 running = false;
             }
             if (event.type == SDL_EVENT_KEY_DOWN) {
-                if (isKeyPressed(SDL_SCANCODE_D))
+                if (isKeyPressed(SDL_SCANCODE_D)) {
                     newObject->posX += 10;
-                if (isKeyPressed(SDL_SCANCODE_A))
+                    newObject->collisionBox->x += 10;
+                }
+                if (isKeyPressed(SDL_SCANCODE_A)) {
                     newObject->posX -= 10;
-                if (isKeyPressed(SDL_SCANCODE_W))
+                    newObject->collisionBox->x -= 10;
+                }
+                if (isKeyPressed(SDL_SCANCODE_W)) {
                     newObject->posY -= 10;
-                if (isKeyPressed(SDL_SCANCODE_S))
+                    newObject->collisionBox->y -= 10;
+                }
+                if (isKeyPressed(SDL_SCANCODE_S)) {
                     newObject->posY += 10;
+                    newObject->collisionBox->y += 10;
+                }
             }
         }
         SDL_RenderClear(renderer);
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_RenderRect(renderer, newObject->collisionBox);
         
         drawSprite(renderer, newObject->posX, newObject->posY, newObject->sRend);
         drawSprite(renderer, mossObj->posX, mossObj->posY, mossObj->sRend);

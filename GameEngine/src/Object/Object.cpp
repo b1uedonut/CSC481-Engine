@@ -29,7 +29,7 @@ Object* createObject(const char* name, int width, int height, int posX, int posY
 		newObject->posX = posX;
 		newObject->posY = posY;
 		newObject->sRend = sRend;
-		newObject->collisionBox = new SDL_Rect(posX, posY, width, height);
+		newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
 	}
 	return newObject;
 }
