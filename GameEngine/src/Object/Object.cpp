@@ -7,7 +7,7 @@ void destroyObject(Object* obj) {
 }
 
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, Sprite* sRend, float gravity) {
+Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend) {
 	Object* newObject = (Object*)malloc(sizeof(Object));
 	if (newObject) {
 		newObject->name = name;
@@ -45,7 +45,7 @@ void updateObject(Object* obj, float deltaTime) {
 	}
 	if (obj->gravity != 0) {
 		obj->posY += (obj->gravity * 10 * deltaTime);
-		SDL_Log("PosY: %f\n", obj->posY);
+		//SDL_Log("PosY: %f\n", obj->posY);
 		obj->collisionBox->y = obj->posY;
 	}
 }

@@ -1,10 +1,12 @@
 #include "ObjectHandler.h"
 
-static std::forward_list<Object*> moveable;
-static std::forward_list<Object*> objects;
+std::forward_list<Object*> objects;
+std::forward_list<Object*> moveable;
+std::forward_list<Object*> statics;
+std::forward_list<Object*> moved;
 
-Object* createObjects(const char* name, int width, int height, int posX, int posY, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, sRend);
+Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend, bool isMovable) {
+	Object* newObject = createObject(name, width, height, posX, posY, speed, gravity, sRend);
 	if (!newObject) {
 		return NULL;
 	}
@@ -16,8 +18,6 @@ Object* createObjects(const char* name, int width, int height, int posX, int pos
 	}
 
 	objects.push_front(newObject);
-	SDL_Log("Pushed to objects");
-	SDL_Log(objects.front()->name);
 	return newObject;
 }
 
@@ -25,15 +25,16 @@ std::vector<std::array<Object*, 2>> checkCollisions() {
 	std::vector<std::array<Object*, 2>> collisions;
 	int currentCollision = 0;
 	for (auto* o : moved) {
-		SDL_Log(o->name);
-		for (Object* p : objects) {
-			SDL_Log(p->name);
+		for (auto* p : objects) {
+			if (o == p) {
+				continue;
+			}
 			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) {
 				collisions.push_back({ o, p });
 				SDL_Log("Collision Detected Here!");
 			}
 		}
-		moved.remove(o);
 	}
+	moved.clear();
 	return collisions;
 }

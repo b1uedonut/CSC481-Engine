@@ -21,7 +21,7 @@ typedef struct{
 
 void destroyObject(Object* obj);
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, Sprite* sRend, float gravity);
+Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend);
 
 void changeTargetPosition(Object* obj, float newPosX, float newPosY);
 
