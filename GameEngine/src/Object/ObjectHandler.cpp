@@ -6,8 +6,8 @@
 static std::forward_list<Object*> moveable;
 static std::forward_list<Object*> objects;
 
-Object* createObjects(const char* name, int width, int height, int posX, int posY, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, sRend);
+Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend, bool isMovable) {
+	Object* newObject = createObject(name, width, height, posX, posY, speed, sRend, gravity);
 	if (!newObject) {
 		return NULL;
 	}
