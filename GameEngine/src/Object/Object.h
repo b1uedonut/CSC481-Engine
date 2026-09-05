@@ -1,12 +1,16 @@
 #pragma once
 #include "../Sprite/SpriteV2.h"
+#include <math.h>
 
 typedef struct{
 	const char* name;
 	int width;
 	int height;
-	int posX;
-	int posY;
+	float posX;
+	float posY;
+	float targetPosX;
+	float targetPosY;
+	float speed;
 	Sprite* sRend;
 	SDL_FRect* collisionBox;
 	float gravity;
@@ -17,4 +21,8 @@ typedef struct{
 
 void destroyObject(Object* obj);
 
-Object* createObject(const char* name, int width, int height, int posX, int posY, Sprite* sRend, float gravity);
+Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, Sprite* sRend, float gravity);
+
+void changeTargetPosition(Object* obj, float newPosX, float newPosY);
+
+void updateObject(Object* obj, float deltaTime);

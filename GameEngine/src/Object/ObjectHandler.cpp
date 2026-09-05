@@ -1,8 +1,10 @@
 #include "ObjectHandler.h"
 
-Object* createObjects(const char* name, int width, int height, int posX, int posY, Sprite* sRend, float physics, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, sRend, physics);
-	SDL_Log("Created Object");
+static std::forward_list<Object*> moveable;
+static std::forward_list<Object*> objects;
+
+Object* createObjects(const char* name, int width, int height, int posX, int posY, Sprite* sRend, bool isMovable) {
+	Object* newObject = createObject(name, width, height, posX, posY, sRend);
 	if (!newObject) {
 		return NULL;
 	}

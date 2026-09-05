@@ -1,10 +1,12 @@
 
-#import "Physics.h"
+#include "Physics.h"
 
-void applyPhysics(Object* obj) {
-	
-}
+void applyPhysics(Object* obj, float forceX, float forceY, float magnitute) {
+	float PosX = forceX * magnitute;
+	float PosY = forceY * magnitute;
 
-void moveObject(Object* obj) {
+	PosX += obj->posX;
+	PosY += obj->posY;
 
+	changeTargetPosition(obj, PosX, PosY);
 }
