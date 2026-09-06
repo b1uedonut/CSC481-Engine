@@ -9,4 +9,4 @@ static std::forward_list<Object*> moveable;
 static std::forward_list<Object*> statics;
 static std::forward_list<Object*> moved;
 
-Object* createObjects(const char* name, int width, int height, int posX, int posY, Sprite* sRend, bool isMovable);
+Object* createObjects(const char* name, int width, int height, int posX, int posY, float speed, float gravity, Sprite* sRend, bool isMovable);

@@ -39,7 +39,6 @@ int main(int argc, char *argv[])
     Sprite* characterSprite = createSprite(png_path, FRAME_COUNT, FRAME_WIDTH, FRAME_HEIGHT, ANIMATION_DELAY, renderer);
 
     Object* newObject = createObjects("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, 60, 9.81, characterSprite, true);
-    Object* newObject = createObjects("sprite", FRAME_WIDTH, FRAME_HEIGHT, 0, 0, characterSprite, 9.6, true);
 
 
     char* png_path_Mossy = nullptr;
@@ -48,7 +47,6 @@ int main(int argc, char *argv[])
     Sprite* mossSprite = createSprite(png_path_Mossy, 0, 128, 64, 0, renderer);
 
     Object* mossObj = createObjects("moss", FRAME_WIDTH, FRAME_HEIGHT, 100, 200, 0, 0, mossSprite, false);
-    Object* mossObj = createObjects("moss", FRAME_WIDTH * 2, FRAME_HEIGHT, 100, 200, mossSprite, 9.6, false);
 
     // Main game loop condition variable
     bool running = true;
