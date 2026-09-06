@@ -76,9 +76,11 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
         sprite->currentFrame = 0;
     }
 
-    // Set Background to White
-    SDL_SetRenderDrawColor(renderer, 100, 100, 100, 255);    
+    //Set Background to Blue
+    SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
 
+    //Clear Screen
+    
     // Source (src) Rectangle is capturing the image from the spritesheet
     SDL_FRect srcRect = { /* x(position), y(position), width, height */
         (float)(sprite->currentFrame * sprite->frameWidth),
