@@ -4,23 +4,26 @@
 #include "SpriteV2.h"
 #include <string>
 
-
 Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int frameHeight, int animationDelay, SDL_Renderer* renderer) {
-	Sprite* newSprite = (Sprite*)malloc(sizeof(Sprite));
+	// Malloc space for sprite object
+    Sprite* newSprite = (Sprite*)malloc(sizeof(Sprite));
+    // If fails, return NULL
     if (!newSprite) {
         return NULL;
     }
+    // Set sprite values to given constructor params
 	newSprite->pngPath = pngPath;
 	newSprite->frameCount = frameCount;
 	newSprite->frameWidth = frameWidth;
 	newSprite->frameHeight = frameHeight;
 	newSprite->animationDelay = animationDelay;
+    // Initialize texture and animation/frame timers
     SDL_Texture* texture = nullptr;
     newSprite->animTimer = 0;
     newSprite->currentFrame = 0;
     newSprite->lastFrameTime = 0;
 
-    //check that we can make a texture
+    // Check that we can make a texture
     SDL_Surface* surface = SDL_LoadPNG(pngPath);
     if (!surface) {
         SDL_Log("Failed to load surface: %s", SDL_GetError());
@@ -28,8 +31,10 @@ Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int fr
         return nullptr;
     }
 
+    // Create sprite as texture from given surface
     newSprite->texture = SDL_CreateTextureFromSurface(renderer, surface);
 
+    // Destroy now uneeded surface
     SDL_DestroySurface(surface);
 
     // Test to ensure texture was loaded
@@ -39,6 +44,7 @@ Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int fr
         return nullptr;
     }
 
+    // Set frame times to starting values
     newSprite->lastFrameTime = 1;
     newSprite->currentFrame = 0;
 
@@ -58,6 +64,7 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
     // Check that there is a texture
     if (!sprite->texture) return;
 
+    // Increment frameTime variable before draw
     sprite->lastFrameTime += 1;
 
     // Change the frame if enough interations performed since the last
@@ -69,12 +76,11 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
         sprite->currentFrame = 0;
     }
 
-    //Set Background to White
-    SDL_SetRenderDrawColor(renderer, 100, 100, 100, 255);
+    //Set Background to Blue
+    SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
 
     //Clear Screen
     
-
     // Source (src) Rectangle is capturing the image from the spritesheet
     SDL_FRect srcRect = { /* x(position), y(position), width, height */
         (float)(sprite->currentFrame * sprite->frameWidth),
@@ -91,8 +97,7 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
         (float)sprite->frameHeight
     };
 
+    // Render sprite texture using given renderer, sprite texture, and src and dest rectangles
     SDL_RenderTexture(renderer, sprite->texture, &srcRect, &dstRect);
-
-    //SDL_RenderPresent(renderer);
 
 }

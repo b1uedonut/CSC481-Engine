@@ -7,8 +7,8 @@
 #include "Physics/Physics.h"
 #include <chrono>
 
-const int WINDOW_WIDTH = 512;  /*  Width of the game window to be created*/
-const int WINDOW_HEIGHT = 512; /*  Height of the game window to be created*/
+const int WINDOW_WIDTH = 1920;  /*  Width of the game window to be created*/
+const int WINDOW_HEIGHT = 1080; /*  Height of the game window to be created*/
 const int FRAME_COUNT = 4;     /*  Number of frames in the spritesheet */
 const int FRAME_WIDTH = 64;   /*  Width of the frame in the spritesheet */
 const int FRAME_HEIGHT = 64;  /*  Height of the frame in the spritesheet */
