@@ -45,6 +45,7 @@ void updateObject(Object* obj, float deltaTime) {
 	}
 	if (obj->gravity != 0) {
 		obj->posY += (obj->gravity * 10 * deltaTime);
+		obj->targetPosY += (obj->gravity * 10 * deltaTime);
 		obj->collisionBox->y = obj->posY;
 	}
 }

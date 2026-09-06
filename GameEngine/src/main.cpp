@@ -7,8 +7,8 @@
 #include "Physics/Physics.h"
 #include <chrono>
 
-const int WINDOW_WIDTH = 512;  /*  Width of the game window to be created*/
-const int WINDOW_HEIGHT = 512; /*  Height of the game window to be created*/
+const int WINDOW_WIDTH = 1920;  /*  Width of the game window to be created*/
+const int WINDOW_HEIGHT = 1080; /*  Height of the game window to be created*/
 const int FRAME_COUNT = 4;     /*  Number of frames in the spritesheet */
 const int FRAME_WIDTH = 64;   /*  Width of the frame in the spritesheet */
 const int FRAME_HEIGHT = 64;  /*  Height of the frame in the spritesheet */
@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
 
     Sprite* mossSprite = createSprite(png_path_Mossy, 0, 128, 64, 0, renderer);
 
-    Object* mossObj = createObjects("moss", FRAME_WIDTH, FRAME_HEIGHT, 100, 200, 0, 0, mossSprite, false);
+    Object* mossObj = createObjects("moss", 128, FRAME_HEIGHT, 100, 200, 0, 0, mossSprite, false);
 
     // Main game loop condition variable
     bool running = true;
