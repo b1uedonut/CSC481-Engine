@@ -21,8 +21,8 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 	return newObject;
 }
 
-std::vector<std::array<Object*, 2>> checkCollisions() {
-	std::vector<std::array<Object*, 2>> collisions; //2D array of collisions
+std::list<std::list<Object*>> checkCollisions() {
+	std::list<std::list<Object*>> collisions; //2D array of collisions
 	int currentCollision = 0;
 	for (auto* o : moved) { //Check the objects that have moved
 		for (auto* p : objects) { //Against all the objects
@@ -30,7 +30,7 @@ std::vector<std::array<Object*, 2>> checkCollisions() {
 				continue; //If the objects are the same, continue
 			}
 			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
-				collisions.push_back({ o, p }); //Add objects to the 2D array
+				collisions.push_back({o, p}); //Add objects to the 2D array
 				SDL_Log("Collision Detected Here!");
 			}
 		}
