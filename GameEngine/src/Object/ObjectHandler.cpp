@@ -6,35 +6,35 @@ std::forward_list<Object*> statics;
 std::forward_list<Object*> moved;
 
 Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, speed, gravity, sRend);
+	Object* newObject = createObject(name, width, height, posX, posY, speed, gravity, sRend); //Create a new object
 	if (!newObject) {
 		return NULL;
 	}
 	if (isMovable) {
-		moveable.push_front(newObject);
+		moveable.push_front(newObject); //If the object is able to be moved, put it in the movable list
 	}
 	else {
-		statics.push_front(newObject);
+		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
 	}
 
-	objects.push_front(newObject);
+	objects.push_front(newObject); //Put the object in the objects list
 	return newObject;
 }
 
 std::vector<std::array<Object*, 2>> checkCollisions() {
-	std::vector<std::array<Object*, 2>> collisions;
+	std::vector<std::array<Object*, 2>> collisions; //2D array of collisions
 	int currentCollision = 0;
-	for (auto* o : moved) {
-		for (auto* p : objects) {
+	for (auto* o : moved) { //Check the objects that have moved
+		for (auto* p : objects) { //Against all the objects
 			if (o == p) {
-				continue;
+				continue; //If the objects are the same, continue
 			}
-			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) {
-				collisions.push_back({ o, p });
+			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
+				collisions.push_back({ o, p }); //Add objects to the 2D array
 				SDL_Log("Collision Detected Here!");
 			}
 		}
 	}
-	moved.clear();
+	moved.clear(); //Clear out the list of moved objects
 	return collisions;
 }
