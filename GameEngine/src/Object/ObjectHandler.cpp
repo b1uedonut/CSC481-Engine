@@ -5,8 +5,8 @@ std::forward_list<Object*> moveable;
 std::forward_list<Object*> statics;
 std::forward_list<Object*> moved;
 
-Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, speed, gravity, sRend); //Create a new object
+Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend, bool isMovable) {
+	Object* newObject = createObject(name, width, height, posX, posY, speed, jumpSpeed, gravity, sRend); //Create a new object
 	if (!newObject) {
 		return NULL;
 	}
@@ -31,7 +31,7 @@ std::vector<std::array<Object*, 2>> checkCollisions() {
 			}
 			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
 				collisions.push_back({ o, p }); //Add objects to the 2D array
-				SDL_Log("Collision Detected Here!");
+				//SDL_Log("Collision Detected Here!");
 			}
 		}
 	}

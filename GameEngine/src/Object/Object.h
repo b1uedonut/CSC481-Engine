@@ -11,6 +11,7 @@ typedef struct{
 	float targetPosX;
 	float targetPosY;
 	float speed;
+	float jumpSpeed;
 	Sprite* sRend;
 	SDL_FRect* collisionBox;
 	float gravity;
@@ -21,7 +22,7 @@ typedef struct{
 
 void destroyObject(Object* obj);
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend);
+Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend);
 
 void changeTargetPosition(Object* obj, float newPosX, float newPosY);
 

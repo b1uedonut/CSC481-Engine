@@ -7,7 +7,7 @@ void destroyObject(Object* obj) {
 }
 
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float gravity, Sprite* sRend) {
+Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend) {
 	Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
 	if (newObject) {
 		newObject->name = name;
@@ -18,6 +18,7 @@ Object* createObject(const char* name, int width, int height, float posX, float 
 		newObject->targetPosX = posX;
 		newObject->targetPosY = posY;
 		newObject->speed = speed;
+		newObject->jumpSpeed = jumpSpeed;
 		newObject->sRend = sRend;
 		newObject->gravity = gravity;
 		newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
@@ -40,7 +41,7 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 		obj->collisionBox->x = obj->posX; //Update the collision box to the objects position
 	}
 	if (abs(distLeftY) > 0.05) {
-		obj->posY += (obj->speed * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
+		obj->posY += (obj->jumpSpeed * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
 		obj->collisionBox->y = obj->posY; //Update collision box
 	}
 	if (obj->gravity != 0) { //If the object has gravity, apply gravity
