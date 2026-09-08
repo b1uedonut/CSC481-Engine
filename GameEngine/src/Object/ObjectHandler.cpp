@@ -38,3 +38,15 @@ std::list<std::list<Object*>> checkCollisions() {
 	moved.clear(); //Clear out the list of moved objects
 	return collisions;
 }
+
+void updateObjects(float deltaTime) {
+	for (Object* o : objects) {
+		updateObject(o, deltaTime);
+	}
+}
+
+void destroyObjects() {
+	for (Object* o : objects) {
+		destroyObject(o);
+	}
+}
