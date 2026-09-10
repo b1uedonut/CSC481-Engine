@@ -31,10 +31,21 @@ std::list<std::list<Object*>> checkCollisions() {
 			}
 			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
 				collisions.push_back({ o, p }); //Add objects to the 2D array
-				//SDL_Log("Collision Detected Here!");
 			}
 		}
 	}
 	moved.clear(); //Clear out the list of moved objects
 	return collisions;
+}
+
+void updateObjects(float deltaTime) {
+	for (Object* o : objects) {
+		updateObject(o, deltaTime);
+	}
+}
+
+void destroyObjects() {
+	for (Object* o : objects) {
+		destroyObject(o);
+	}
 }

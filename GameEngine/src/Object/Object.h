@@ -15,8 +15,6 @@ typedef struct{
 	Sprite* sRend;
 	SDL_FRect* collisionBox;
 	float gravity;
-	// bool hasGravity = false;
-	//Physics
 } Object;
 
 

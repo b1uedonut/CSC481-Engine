@@ -4,6 +4,8 @@
 #include "SpriteV2.h"
 #include <string>
 
+//*************Uses Code from the Feeling Loopy Activity
+
 Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int frameHeight, int animationDelay, SDL_Renderer* renderer) {
 	// Malloc space for sprite object
     Sprite* newSprite = (Sprite*)malloc(sizeof(Sprite));
