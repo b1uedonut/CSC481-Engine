@@ -1,7 +1,7 @@
 #include"Server.h"
 
 
-int main() {
+int serverLoop() {
 	zmq::context_t  context(1);
 
 	zmq::socket_t socket(context, zmq::socket_type::rep);

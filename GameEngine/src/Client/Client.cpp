@@ -1,7 +1,7 @@
 #include"Client.h"
 
 
-int main() {
+int clientLoop() {
 	zmq::context_t  context(1);
 
 	zmq::socket_t  socket(context, zmq::socket_type::req);
