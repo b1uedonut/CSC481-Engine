@@ -31,7 +31,7 @@ std::list<std::list<Object*>> checkCollisions() {
 			}
 			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
 				collisions.push_back({ o, p }); //Add objects to the 2D array
-				SDL_Log("Collision Detected Here!");
+				//SDL_Log("Collision Detected Here!");
 			}
 		}
 	}
