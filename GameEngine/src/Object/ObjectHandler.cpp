@@ -5,8 +5,10 @@ std::forward_list<Object*> moveable;
 std::forward_list<Object*> statics;
 std::forward_list<Object*> moved;
 
+int objectCount = 0;
+
 Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, width, height, posX, posY, speed, jumpSpeed, gravity, sRend); //Create a new object
+	Object* newObject = createObject(name, objectCount, width, height, posX, posY, speed, jumpSpeed, gravity, sRend); //Create a new object
 	if (!newObject) {
 		return NULL;
 	}
@@ -18,6 +20,7 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 	}
 
 	objects.push_front(newObject); //Put the object in the objects list
+	objectCount++;
 	return newObject;
 }
 

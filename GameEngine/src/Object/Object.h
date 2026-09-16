@@ -4,6 +4,7 @@
 
 typedef struct{
 	const char* name;
+	int objectId;
 	int width;
 	int height;
 	float posX;
@@ -20,7 +21,7 @@ typedef struct{
 
 void destroyObject(Object* obj);
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend);
+Object* createObject(const char* name, int objectId, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend);
 
 void changeTargetPosition(Object* obj, float newPosX, float newPosY);
 
