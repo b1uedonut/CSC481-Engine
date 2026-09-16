@@ -14,3 +14,4 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 std::list<std::list<Object*>> checkCollisions(); // Checks list of moved objects against objects and returns collisions in the format [Collider, Collidee]
 void updateObjects(float deltaTime); //Updates all objects
 void destroyObjects(); //Destroys all objects
+void drawSprites(SDL_Renderer* renderer); //Draws all sprites

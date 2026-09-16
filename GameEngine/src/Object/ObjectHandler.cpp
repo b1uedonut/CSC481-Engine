@@ -46,6 +46,13 @@ void updateObjects(float deltaTime) {
 
 void destroyObjects() {
 	for (Object* o : objects) {
+		destroySprite(o->sRend);
 		destroyObject(o);
+	}
+}
+
+void drawSprites(SDL_Renderer* renderer) {
+	for (Object* o : objects) {
+		drawSprite(renderer, o->posX, o->posY, o->sRend);
 	}
 }
