@@ -7,7 +7,7 @@ void destroyObject(Object* obj) {
 }
 
 
-Object* createObject(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend) {
+Object* createObject(const char* name, int objectID, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend) {
 	Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
 	if (newObject) {
 		newObject->name = name;
