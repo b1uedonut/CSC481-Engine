@@ -37,43 +37,8 @@ void request_client() {
     context.close();
 }
 
-void subscribe_client() {
-    // Create the context with appropriate number of threads
-    zmq::context_t context(THREADS);
-    // create a pub-sub socket for communication
-    zmq::socket_t subscriber(context, zmq::socket_type::sub);
-    // bind the socket to a local host port(same as publisher's)
-    subscriber.connect("tcp://localhost:5556");
-    //subscriber.setsockopt(ZMQ_SUBSCRIBE, "Message", 7);
-    subscriber.set(zmq::sockopt::subscribe, "topic");
-    std::cout << "\nSubscribed to updates...\n";
-    while (true) {
-        // Recieve a message from the publisher
-        zmq::message_t update;
-        subscriber.recv(update, zmq::recv_flags::none);
-        // Retrieve the message and convert to string
-        std::string update_str(static_cast<char*>(update.data()), update.size());
-        // Print the message to console
-        std::cout << "Received: " << update_str << std::endl;
-
-    }
-    // Close the socket and context after use
-    subscriber.close();
-    context.close();
-}
-
 int mainClient() {
-    // Choosing the type of messaging pattern the client is using
-    std::cout << "Choose mode: 1 = Request-Reply, 2 = Subscribe\n> ";
-    int mode;
-    std::cin >> mode;
-
-    if (mode == 1) {
-        request_client();
-    }
-    else if (mode == 2) {
-        subscribe_client();
-    }
+    request_client();
 
     return 0;
 }
