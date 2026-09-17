@@ -28,7 +28,7 @@ void request_client() {
         // Create a zmq message with the above string 
         zmq::message_t reply;
         // Recieve message from the socket and print to console
-        requester.recv(reply, zmq::recv_flags::none);
+        //requester.recv(reply, zmq::recv_flags::none);
         std::string reply_str(static_cast<char*>(reply.data()), reply.size());
         std::cout << "Received reply from server: " << reply_str << std::endl;
     }
@@ -44,7 +44,8 @@ void subscribe_client() {
     zmq::socket_t subscriber(context, zmq::socket_type::sub);
     // bind the socket to a local host port(same as publisher's)
     subscriber.connect("tcp://localhost:5556");
-    subscriber.setsockopt(ZMQ_SUBSCRIBE, "Message", 7);
+    //subscriber.setsockopt(ZMQ_SUBSCRIBE, "Message", 7);
+    subscriber.set(zmq::sockopt::subscribe, "topic");
     std::cout << "\nSubscribed to updates...\n";
     while (true) {
         // Recieve a message from the publisher
