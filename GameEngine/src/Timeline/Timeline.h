@@ -1,0 +1,3 @@
+#include <chrono>
+
+bool isPaused;
