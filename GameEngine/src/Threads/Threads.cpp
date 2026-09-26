@@ -95,6 +95,7 @@ ThreadPool getNewThread() {
     while (true) {
         for (ThreadPool t : threadList) {
             if (!t.isBusy()) {
+                t.isBusy();
                 return t;
             }
         }
