@@ -1,3 +1,5 @@
+#pragma once
+#include <SDL3/SDL.h>
 #include "Timeline.h"
 
 struct Timeline {
@@ -6,6 +8,7 @@ struct Timeline {
 	double elapsedPausedTime;
 	double lastPausedTime;
 	double timeElapsed = 0;
+	double delta = 0;
 	double tic = 1000;
 	bool paused = false;
 	float speed = 1.0;
@@ -14,7 +17,7 @@ struct Timeline {
 		prevTime = SDL_GetTicks();
 	}
 
-	void getDelta() {
+	double getDelta() {
 		return delta * speed;
 	}
 
@@ -24,7 +27,7 @@ struct Timeline {
 		}
 
 		currentTime = SDL_GetTicks();
-		double delta = (currentTime - prevTime) / tic;
+		delta = (currentTime - prevTime) / tic;
 		prevTime = currentTime;
 		timeElapsed += delta * speed;
 	}
