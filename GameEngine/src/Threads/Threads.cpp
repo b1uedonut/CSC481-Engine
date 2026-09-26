@@ -24,6 +24,11 @@ bool ThreadPool::isBusy()
     return busy;
 }
 
+void ThreadPool::setBusy() {
+    std::lock_guard<std::mutex> lock(*_mutex);
+    busy = true;
+}
+
 void ThreadPool::runUpdateObject() {
 
 }
@@ -95,7 +100,7 @@ ThreadPool getNewThread() {
     while (true) {
         for (ThreadPool t : threadList) {
             if (!t.isBusy()) {
-                t.isBusy();
+                t.setBusy();
                 return t;
             }
         }

@@ -17,6 +17,8 @@ class ThreadPool
 public:
     ThreadPool(int i, ThreadPool* other, std::mutex* _mutex, std::condition_variable* _condition_variable);
 
+    void setBusy();
+
     bool isBusy();
 
     void runUpdateObject();
