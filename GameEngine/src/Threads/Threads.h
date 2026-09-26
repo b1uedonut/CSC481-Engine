@@ -6,16 +6,16 @@
 #include <condition_variable>
 #include <iostream>
 
-class ThreadPool
+class Thread
 {
     bool busy; // a member variable used to indicate thread "status"
     int i; // an identifier
-    ThreadPool* other; // a reference to the "other" thread in this example
+    Thread* other; // a reference to the "other" thread in this example
     std::mutex* _mutex; // the object for mutual exclusion of execution
     std::condition_variable* _condition_variable; // for messaging between threads
 
 public:
-    ThreadPool(int i, ThreadPool* other, std::mutex* _mutex, std::condition_variable* _condition_variable);
+    Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable);
 
     void setBusy();
 
@@ -27,7 +27,7 @@ public:
 
 };
 
-inline std::forward_list<ThreadPool> threadList;
+inline std::forward_list<Thread> threadList;
 
-void runThread(ThreadPool* fe);
+void runThread(Thread* fe);
 void startThreads();

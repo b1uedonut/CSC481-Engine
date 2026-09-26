@@ -1,6 +1,6 @@
 #include "Threads.h"
 
-ThreadPool::ThreadPool(int i, ThreadPool* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
+Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
 {
     this->i = i; // set the id of this thread
     if (i == 0)
@@ -18,22 +18,22 @@ ThreadPool::ThreadPool(int i, ThreadPool* other, std::mutex* _mutex, std::condit
     this->_condition_variable = _condition_variable;
 }
 
-bool ThreadPool::isBusy()
+bool Thread::isBusy()
 {
     std::lock_guard<std::mutex> lock(*_mutex);  // this locks the mutuex until the variable goes out of scope (i.e., when the function returns in this case)
     return busy;
 }
 
-void ThreadPool::setBusy() {
+void Thread::setBusy() {
     std::lock_guard<std::mutex> lock(*_mutex);
     busy = true;
 }
 
-void ThreadPool::runUpdateObject() {
+void Thread::runUpdateObject() {
 
 }
 
-void ThreadPool::run()
+void Thread::run()
 {
     if (i == 0)
     {
@@ -91,14 +91,14 @@ void ThreadPool::run()
 /**
  * Wrapper function because threads can't take pointers to member functions.
  */
-void runThread(ThreadPool* fe)
+void runThread(Thread* fe)
 {
     fe->run();
 }
 
-ThreadPool getNewThread() {
+Thread getNewThread() {
     while (true) {
-        for (ThreadPool t : threadList) {
+        for (Thread t : threadList) {
             if (!t.isBusy()) {
                 t.setBusy();
                 return t;
@@ -114,8 +114,8 @@ void startThreads()
     std::condition_variable cv;
 
     // Create thread objects
-    ThreadPool t1(0, NULL, &m, &cv);
-    ThreadPool t2(1, &t1, &m, &cv);
+    Thread t1(0, NULL, &m, &cv);
+    Thread t2(1, &t1, &m, &cv);
 
     threadList.push_front(t1);
     threadList.push_front(t2);
