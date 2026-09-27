@@ -5,6 +5,8 @@
 #include <string>
 #include <chrono>
 
+std::vector<Object*> currentPlayers;
+
 std::string request_client(Object player) {
     // Create the context with appropriate number of threads
     zmq::context_t context(THREADS);
@@ -16,7 +18,7 @@ std::string request_client(Object player) {
         // String to send as request to the server
         float xCoord = player.posX;
         float yCoord = player.posY;
-        //unique player object id. needs to be initialized to one first server call in order for server to create appropriate id for it
+        //unique player object id. needs to be initialized to negative one so it does not match a seerver id, then when returned that object id from server is official one
         int id = player.objectId;
 
         std::string toServer = std::format("{},{},{};", id, xCoord, yCoord);
@@ -45,8 +47,8 @@ std::string request_client(Object player) {
                 //set initial index to use for substring of id
                 int initialIdx = currentIdx;
                 bool playerFound = false;
-                //pointer to player if found
-                PlayerClient* player = nullptr;
+                //pointer to playerObject if found
+                Object* player = nullptr;
 
                 //set currenChar to currentIdx of string
                 char currentChar = reply_str[currentIdx];
@@ -68,9 +70,9 @@ std::string request_client(Object player) {
 
                 //search for player and pass pointer to object if found
                 for (int i = 0; i < currentPlayers.size(); i++) {
-                    if (currentPlayers[i].objectId == retrievedId) {
+                    if (currentPlayers[i]->objectId == retrievedId) {
                         playerFound = true;
-                        player = &currentPlayers[i];
+                        player = currentPlayers[i];
                     }
                 }
 
@@ -111,7 +113,10 @@ std::string request_client(Object player) {
 
                 //if the player was never found, create a new player client for current players list and push to the back
                 if (!playerFound) {
-                    PlayerClient newPlayer = { retrievedId, retrievedX, retrievedY };
+                    Object* newPlayer = getPlayer();
+                    newPlayer->objectId = retrievedId;
+                    newPlayer->posX = retrievedX;
+                    newPlayer->posY = retrievedY;
                     currentPlayers.push_back(newPlayer);
                 }
 

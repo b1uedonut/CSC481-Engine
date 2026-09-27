@@ -9,6 +9,9 @@
 // variable for parameter to be used in context creation call
 #define THREADS 1
 
+int nextId = 1;
+std::vector<Player> currentPositions;
+
 void reply_handler() {
     // Create the context with appropriate number of threads
     zmq::context_t context(THREADS);

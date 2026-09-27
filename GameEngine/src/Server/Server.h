@@ -1,3 +1,4 @@
+#pragma once
 #include <zmq.hpp>
 #include <cstddef>
 
@@ -10,9 +11,9 @@ typedef struct {
 	float posY;
 } Player;
 
-int nextId = 1;
+extern int nextId;
 
-std::vector<Player> currentPositions;
+extern std::vector<Player> currentPositions;
 
 /*
 * (Utilizes M4 code starter on moodle)

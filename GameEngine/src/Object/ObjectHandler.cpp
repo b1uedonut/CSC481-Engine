@@ -5,6 +5,17 @@ std::forward_list<Object*> moveable;
 std::forward_list<Object*> statics;
 std::forward_list<Object*> moved;
 
+const char* playerName = nullptr;
+int playerWidth = 0;
+int playerHeight = 0;
+float playerPosX = 0.0f;
+float playerPosY = 0.0f;
+float playerSpeed = 0.0f;
+float playerJumpspeed = 0.0f;
+float playerGravity = 0.0f;
+Sprite* playerSprite = nullptr;
+bool playerIsMoveable = false;
+
 int objectCount = 0;
 
 Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend, bool isMovable) {
@@ -58,4 +69,22 @@ void drawSprites(SDL_Renderer* renderer) {
 	for (Object* o : objects) {
 		drawSprite(renderer, o->posX, o->posY, o->sRend);
 	}
+}
+
+void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMoveable) {
+	playerName = name;
+	playerWidth = width;
+	playerHeight = height;
+	playerPosX = posX;
+	playerPosY = posY;
+	playerSpeed = speed;
+	playerJumpspeed = jumpspeed;
+	playerGravity = gravity;
+	playerSprite = sprite;
+	playerIsMoveable = isMoveable;
+}
+
+Object* getPlayer() {
+	Object* thisPlayer = createObjects(playerName, playerWidth, playerHeight, playerPosX, playerPosY, playerSpeed, playerJumpspeed, playerGravity, playerSprite, playerIsMoveable);
+	return thisPlayer;
 }

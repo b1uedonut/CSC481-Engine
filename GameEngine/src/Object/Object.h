@@ -2,7 +2,7 @@
 #include "../Sprite/SpriteV2.h"
 #include <math.h>
 
-typedef struct{
+typedef struct {
 	const char* name;
 	int objectId;
 	int width;
