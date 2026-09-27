@@ -1,4 +1,5 @@
 #include "Threads.h"
+#include "../Timeline/Timeline.h"
 
 Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
 {
@@ -18,6 +19,18 @@ Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable
     this->_condition_variable = _condition_variable;
 }
 
+Thread getNewThread() {
+    while (true) {
+        for (Thread t : threadList) {
+            if (!t.isBusy()) {
+                t.setBusy();
+                return t;
+            }
+        }
+    }
+}
+
+
 bool Thread::isBusy()
 {
     std::lock_guard<std::mutex> lock(*_mutex);  // this locks the mutuex until the variable goes out of scope (i.e., when the function returns in this case)
@@ -30,7 +43,8 @@ void Thread::setBusy() {
 }
 
 void Thread::runUpdateObject() {
-
+    Thread newThread = getNewThread();
+    updateObjects(timeLineInstance.getDelta());
 }
 
 void Thread::run()
@@ -94,17 +108,6 @@ void Thread::run()
 void runThread(Thread* fe)
 {
     fe->run();
-}
-
-Thread getNewThread() {
-    while (true) {
-        for (Thread t : threadList) {
-            if (!t.isBusy()) {
-                t.setBusy();
-                return t;
-            }
-        }
-    }
 }
 
 void startThreads()

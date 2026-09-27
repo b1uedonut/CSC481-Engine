@@ -6,6 +6,8 @@
 #include <condition_variable>
 #include <iostream>
 
+#include "../Object/ObjectHandler.h"
+
 class Thread
 {
     bool busy; // a member variable used to indicate thread "status"
