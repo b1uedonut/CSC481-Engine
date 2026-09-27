@@ -6,7 +6,7 @@ Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable
     this->i = i; // set the id of this thread
     if (i == 0)
     {
-        busy = true;
+        busy = false;
         this->other = NULL;
     }
     else
@@ -19,13 +19,29 @@ Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable
     this->_condition_variable = _condition_variable;
 }
 
-Thread getNewThread() {
+void Thread::setThread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable) {
+    this->i = i; // set the id of this thread
+    if (i == 0)
+    {
+        busy = false;
+        this->other = NULL;
+    }
+    else
+    {
+        busy = false;
+        this->other = other;
+    }
+
+    this->_mutex = _mutex;
+    this->_condition_variable = _condition_variable;
+}
+
+Thread* getNewThread() {
     while (true) {
-        for (Thread t : threadList) {
-            if (!t.isBusy()) {
-                t.setBusy();
-                return t;
-            }
+        bool threadIsBusy = threadList.front()->isBusy();
+        if (!threadIsBusy) {
+            threadList.front()->setBusy(true);
+            return threadList.front();
         }
     }
 }
@@ -37,14 +53,17 @@ bool Thread::isBusy()
     return busy;
 }
 
-void Thread::setBusy() {
+void Thread::setBusy(bool isBusy) {
     std::lock_guard<std::mutex> lock(*_mutex);
-    busy = true;
+    busy = isBusy;
 }
 
-void Thread::runUpdateObject() {
-    Thread newThread = getNewThread();
-    updateObjects(timeLineInstance.getDelta());
+void Thread::runUpdateObjectThread() {
+    {
+        //std::unique_lock<std::mutex> cv_lock(*this->_mutex);
+        //SDL_Log("timeLineInstance.getDelta(): %f\n", timeLineInstance.getDelta());
+        updateObjects(timeLineInstance.getDelta());
+    }
 }
 
 void Thread::run()
@@ -110,24 +129,50 @@ void runThread(Thread* fe)
     fe->run();
 }
 
+void wrapperRunUpdateObject(Thread* newThread) {
+    newThread->runUpdateObjectThread();
+}
+
+void runUpdateObject() {
+    Thread* newThread = getNewThread();
+    std::thread thread(wrapperRunUpdateObject, newThread);
+    thread.join();
+    newThread->setBusy(false);
+}
+
 void startThreads()
 {
+    SDL_Log("test\n");
     // Mutex to handle locking, condition variable to handle notifications between threads
-    std::mutex m;
+    //std::mutex* m = (std::mutex*)malloc(sizeof(std::mutex));
+    SDL_Log("test2\n");
     std::condition_variable cv;
 
     // Create thread objects
-    Thread t1(0, NULL, &m, &cv);
-    Thread t2(1, &t1, &m, &cv);
+    //Thread t1(0, NULL, &m, &cv);
+    //Thread t2(1, &t1, &m, &cv);
 
-    threadList.push_front(t1);
-    threadList.push_front(t2);
+    Thread* thread1 = (Thread*)malloc(sizeof(Thread));
+    thread1->setThread(0, NULL, &globalMutex, &cv);
+    SDL_Log("test3\n");
 
-    // Start threads
-    std::thread first(runThread, &t1);
-    std::thread second(runThread, &t2);
+    threadList.push_front(thread1);
 
-    // Make sure both threads are complete before stopping main thread
-    first.join();
-    second.join();
+    if (!threadList.front()->isBusy()) {
+        SDL_Log("hi\n");
+    }
+    SDL_Log("test4\n");
+    // //Start threads
+    //std::thread first(runThread, &t1);
+    //std::thread second(runThread, &t2);
+
+    //// Make sure both threads are complete before stopping main thread
+    //first.join();
+    //second.join();
+}
+
+void endThreads() {
+    for (Thread* t : threadList) {
+        free(t);
+    }
 }

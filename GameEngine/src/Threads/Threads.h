@@ -19,17 +19,22 @@ class Thread
 public:
     Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable);
 
-    void setBusy();
+    void setThread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable);
+
+    void setBusy(bool isBusy);
 
     bool isBusy();
 
-    void runUpdateObject();
+    void runUpdateObjectThread();
 
     void run();
 
 };
 
-inline std::forward_list<Thread> threadList;
+static std::list<Thread*> threadList;
+static std::mutex globalMutex;
 
+void runUpdateObject();
 void runThread(Thread* fe);
 void startThreads();
+void endThreads();
