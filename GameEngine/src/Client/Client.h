@@ -1,18 +1,21 @@
 #include <zmq.hpp>
-
+#include "../Object/Object.h"
+#include "../Object/ObjectHandler.h"
 // variable for parameter to be used in context creation call
 # define THREADS 1
+
+typedef struct {
+	int objectId;
+	float posX;
+	float posY;
+} PlayerClient;
+
+std::vector<PlayerClient> currentPlayers;
 
 /*
 * (Utilizes M4 code starter on moodle)
 * request_client is called on when the user chooses the Request-Reply style communication for the client, in which
 * the client sends a request to the server and the server responds with a message of its own.
 */
-void request_client();
+std::string request_client(Object player);
 
-/*
-* (Utilizes M4 code starter on moodle)
-* Called on start for the client class in which the client is prompted to enter the corresponding number for the client
-* behavior. Once a choice is given, that server/client relationship is called and runs in a loop while the server lives
-*/
-int mainClient();

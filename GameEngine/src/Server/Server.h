@@ -1,7 +1,18 @@
 #include <zmq.hpp>
+#include <cstddef>
 
 // variable for parameter to be used in context creation call
 #define THREADS 1
+
+typedef struct {
+	int objectId;	
+	float posX;
+	float posY;
+} Player;
+
+int nextId = 1;
+
+std::vector<Player> currentPositions;
 
 /*
 * (Utilizes M4 code starter on moodle)
@@ -10,9 +21,3 @@
 */
 void reply_handler();
 
-/*
-* (Utilizes M4 code starter on moodle)
-* Called on start for the server class in which the client is prompted to enter the corresponding number for the server
-* behavior. Once a choice is given, that server/client relationship is called and runs in a loop while the server lives
-*/
-int mainServer();
