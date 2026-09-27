@@ -19,19 +19,9 @@
 //    this->_condition_variable = _condition_variable;
 //}
 
-void Thread::setThread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable) {
+void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _condition_variable) {
     this->i = i; // set the id of this thread
-    if (i == 0)
-    {
-        busy = false;
-        this->other = NULL;
-    }
-    else
-    {
-        busy = false;
-        this->other = other;
-    }
-
+    this->busy = false;
     this->_mutex = _mutex;
     this->_condition_variable = _condition_variable;
 }
@@ -58,8 +48,8 @@ void Thread::setBusy(bool isBusy) {
     busy = isBusy;
 }
 
-void Thread::runUpdateObjectThread() {
-    updateObjects(timeLineInstance.getDelta());
+void Thread::runUpdateObjectThread(double delta) {
+    updateObjects(delta);
 }
 
 //void Thread::run()
@@ -128,13 +118,13 @@ void Thread::runUpdateObjectThread() {
 /**
  * Wrapper function for updateObject because threads can't take pointers to member functions.
  */
-void wrapperRunUpdateObject(Thread* newThread) {
-    newThread->runUpdateObjectThread();
+void wrapperRunUpdateObject(Thread* newThread, double delta) {
+    newThread->runUpdateObjectThread(delta);
 }
 
-void runUpdateObject() {
+void runUpdateObject(double delta) {
     Thread* newThread = getNewThread();
-    std::thread thread(wrapperRunUpdateObject, newThread);
+    std::thread thread(wrapperRunUpdateObject, newThread, delta);
     thread.join();
     newThread->setBusy(false);
 }
@@ -144,7 +134,7 @@ void startThreads()
     std::condition_variable cv; //Does nothing as of now
 
     Thread* thread1 = (Thread*)malloc(sizeof(Thread));
-    thread1->setThread(0, NULL, &globalMutex, &cv);
+    thread1->setThread(0, &globalMutex, &cv);
     threadList.push_front(thread1);
 
     //Continue if you want more threads
