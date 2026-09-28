@@ -5,6 +5,10 @@
 #include <mutex>
 #include <condition_variable>
 #include <iostream>
+#include <atomic>
+#include "../Timeline/Timeline.h"
+#include "../Physics/Physics.h"
+#include "../EngineController/EngineController.h"
 
 #include "../Object/ObjectHandler.h"
 
@@ -24,7 +28,15 @@ public:
 
     bool isBusy(); //Returns if the current thread is busy
 
-    void runUpdateObjectThread(double delta); //Runds update object on the current thread
+    std::list<std::list<Object*>> getCollides();
+
+    bool getIsLeft();
+
+    void setIsLeft(bool isMovingLeft);
+
+    void handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde);
+
+    void movingObjectThread(Object* movingObj, int minX, int maxX);
 
     //void run();
 
@@ -33,7 +45,8 @@ public:
 static std::list<Thread*> threadList; //A list of all out threads (Essentially the Thread Pool)
 static std::mutex globalMutex; //A global mutex lock so we don't have issues with the lock getting deleted between functions
 
-void runUpdateObject(double delta); //Handles creating a new thread to run update object
+void runMovingObject(Object* movingObj, int minX, int maxX);
+void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde);
 //void runThread(Thread* fe); //Does nothing as of now
 void startThreads(); //Starts the ThreadPool and creates the Thread Objects
 void endThreads(); //Ends the ThreadPool and frees the Thread Objetcs

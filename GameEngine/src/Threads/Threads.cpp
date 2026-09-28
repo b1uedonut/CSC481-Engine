@@ -1,5 +1,4 @@
 #include "Threads.h"
-#include "../Timeline/Timeline.h"
 
 //Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
 //{
@@ -48,9 +47,38 @@ void Thread::setBusy(bool isBusy) {
     busy = isBusy;
 }
 
-void Thread::runUpdateObjectThread(double delta) {
-    updateObjects(delta);
+void Thread::handlePhysicsThread( Object* obj, float forceX, float forceY, float magnitutde) {
+    std::lock_guard<std::mutex> lock(*_mutex);
+    applyPhysics(obj, forceX, forceY, magnitutde);
 }
+
+bool moveLeft = true;
+
+bool Thread::getIsLeft() {
+    std::lock_guard<std::mutex> lock(*_mutex);
+    return moveLeft;
+}
+
+void Thread::setIsLeft(bool isMovingLeft) {
+    std::lock_guard<std::mutex> lock(*_mutex);
+    moveLeft = isMovingLeft;
+}
+
+void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
+    if (movingObj->posX >= minX && getIsLeft()) {
+        applyPhysics(movingObj, -1, 0, 25);
+    }
+    else if (movingObj->posX <= minX && moveLeft) {
+        setIsLeft(false);
+    }
+    else if (movingObj->posX >= maxX && !moveLeft) {
+        setIsLeft(true);
+    }
+    else {
+        applyPhysics(movingObj, 1, 0, 25);
+    }
+}
+
 
 //void Thread::run()
 //{
@@ -118,16 +146,29 @@ void Thread::runUpdateObjectThread(double delta) {
 /**
  * Wrapper function for updateObject because threads can't take pointers to member functions.
  */
-void wrapperRunUpdateObject(Thread* newThread, double delta) {
-    newThread->runUpdateObjectThread(delta);
+
+void wrapperHandlePhysics(Thread* newThread, Object* movingObj, float forceX, float forceY, float magnitutde) {
+    newThread->handlePhysicsThread(movingObj, forceX, forceY, magnitutde);
 }
 
-void runUpdateObject(double delta) {
+void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde) {
     Thread* newThread = getNewThread();
-    std::thread thread(wrapperRunUpdateObject, newThread, delta);
+    std::thread thread(wrapperHandlePhysics, newThread, obj, forceX, forceY, magnitutde);
     thread.join();
     newThread->setBusy(false);
 }
+
+void wrapperRunMovingObject(Thread* newThread, Object* movingObj, int minX, int maxX) {
+    newThread->movingObjectThread(movingObj, minX, maxX);
+}
+
+void runMovingObject(Object* movingObj, int minX, int maxX) {
+    Thread* newThread = getNewThread();
+    std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
+    thread.join();
+    newThread->setBusy(false);
+}
+
 
 void startThreads()
 {
@@ -136,6 +177,22 @@ void startThreads()
     Thread* thread1 = (Thread*)malloc(sizeof(Thread));
     thread1->setThread(0, &globalMutex, &cv);
     threadList.push_front(thread1);
+
+    Thread* thread2 = (Thread*)malloc(sizeof(Thread));
+    thread2->setThread(1, &globalMutex, &cv);
+    threadList.push_front(thread2);
+
+    Thread* thread3 = (Thread*)malloc(sizeof(Thread));
+    thread3->setThread(1, &globalMutex, &cv);
+    threadList.push_front(thread3);
+
+    Thread* thread4 = (Thread*)malloc(sizeof(Thread));
+    thread4->setThread(1, &globalMutex, &cv);
+    threadList.push_front(thread4);
+
+    Thread* thread5 = (Thread*)malloc(sizeof(Thread));
+    thread5->setThread(1, &globalMutex, &cv);
+    threadList.push_front(thread5);
 
     //Continue if you want more threads
 }
