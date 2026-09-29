@@ -1,5 +1,6 @@
 #include "Threads.h"
 #include "../Server/Server.h"
+#include "../Client/Client.h"
 
 //Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
 //{
@@ -28,16 +29,13 @@ void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _cond
 
 Thread* getNewThread() {
     while (true) {
-        std::cout << "getNewThread: searching...\n";
         for (Thread* t : threadList) {
             if (!t->isBusy()) {
-                std::cout << "getNewThread: found available thread\n";
                 t->setBusy(true);
                 return t;
             }
         }
     }
-    std::cout << "getNewThread: ALL THREADS BUSY\n";
 }
 
 
@@ -176,6 +174,11 @@ void runMovingObject(Object* movingObj, int minX, int maxX) {
 void runServer() {
     std::thread serverThread(reply_handler);
     serverThread.detach();
+}
+
+void runClient(Object* player) {
+    std::thread clientThread(request_client, player);
+    clientThread.detach();
 }
 
 

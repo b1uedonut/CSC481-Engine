@@ -10,23 +10,37 @@ std::string request_client(Object *player) {
     requester.connect("tcp://localhost:5555");
     // bind the socket to a local host port(same as server's)
     while (true) {
+        printf("clientWhile\n");
         // String to send as request to the server
         float xCoord = player->posX;
         float yCoord = player->posY;
         //unique player object id. needs to be initialized to negative one so it does not match a server id, then when returned that object id from server is official one
         int id = player->objectId;
 
+        printf("13\n");
         std::string toServer = std::format("{},{},{};", id, xCoord, yCoord);
        
+        printf("14\n");
         zmq::message_t request(toServer.size());
+
+        printf("15\n");
         memcpy(request.data(), toServer.data(), toServer.size());
+
+        printf("16\n");
         requester.send(request, zmq::send_flags::none);
+
+        printf("17\n");
 
         // Create a zmq message with the above string 
         zmq::message_t reply;
+
+        printf("18\n");
         // Recieve message from the socket and print to console
         auto result = requester.recv(reply, zmq::recv_flags::none);
+
+        printf("19\n");
         if (result) {
+            printf("20\n");
             std::string reply_str(static_cast<char*>(reply.data()), reply.size());
             //create string stream for delimeiter to separate player entities
             std::stringstream ss(reply_str);
@@ -35,6 +49,7 @@ std::string request_client(Object *player) {
 
             // Split reply string by ';' delimiter for each player entity
             while (std::getline(ss, entity_str, ';')) {
+                printf("21\n");
                 //if the entity string from getline is empty, continue and read in next entity (stuff up to next ;)
                 if (entity_str.empty()) continue;
 

@@ -1,4 +1,5 @@
 #include "ObjectHandler.h"
+#include "../Client/Client.h"
 
 std::forward_list<Object*> objects;
 std::forward_list<Object*> moveable;
@@ -29,6 +30,8 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 	else {
 		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
 	}
+
+	newObject->objectId = -1;
 
 	objects.push_front(newObject); //Put the object in the objects list
 	objectCount++;
@@ -67,6 +70,10 @@ void destroyObjects() {
 
 void drawSprites(SDL_Renderer* renderer) {
 	for (Object* o : objects) {
+		drawSprite(renderer, o->posX, o->posY, o->sRend);
+	}
+	for (Object* o : currentPlayers) {
+		SDL_Log("10000000000000000000000000\n");
 		drawSprite(renderer, o->posX, o->posY, o->sRend);
 	}
 }
