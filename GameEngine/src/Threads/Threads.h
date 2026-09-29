@@ -38,6 +38,8 @@ public:
 
     void movingObjectThread(Object* movingObj, int minX, int maxX);
 
+    void runServerThread();
+
     //void run();
 
 };
@@ -47,6 +49,7 @@ static std::mutex globalMutex; //A global mutex lock so we don't have issues wit
 
 void runMovingObject(Object* movingObj, int minX, int maxX);
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde);
+void runServer();
 //void runThread(Thread* fe); //Does nothing as of now
 void startThreads(); //Starts the ThreadPool and creates the Thread Objects
 void endThreads(); //Ends the ThreadPool and frees the Thread Objetcs

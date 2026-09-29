@@ -1,4 +1,5 @@
 #include "Threads.h"
+#include "../Server/Server.h"
 
 //Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
 //{
@@ -27,12 +28,16 @@ void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _cond
 
 Thread* getNewThread() {
     while (true) {
-        bool threadIsBusy = threadList.front()->isBusy();
-        if (!threadIsBusy) {
-            threadList.front()->setBusy(true);
-            return threadList.front();
+        std::cout << "getNewThread: searching...\n";
+        for (Thread* t : threadList) {
+            if (!t->isBusy()) {
+                std::cout << "getNewThread: found available thread\n";
+                t->setBusy(true);
+                return t;
+            }
         }
     }
+    std::cout << "getNewThread: ALL THREADS BUSY\n";
 }
 
 
@@ -77,6 +82,10 @@ void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
     else {
         applyPhysics(movingObj, 1, 0, 25);
     }
+}
+
+void Thread::runServerThread() {
+    reply_handler();
 }
 
 
@@ -167,6 +176,16 @@ void runMovingObject(Object* movingObj, int minX, int maxX) {
     std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
     thread.join();
     newThread->setBusy(false);
+}
+
+void wrapperRunServer(Thread* newThread) {
+    SDL_Log("20\n");
+    newThread->runServerThread();
+}
+
+void runServer() {
+    std::thread serverThread(reply_handler);
+    serverThread.detach();
 }
 
 
