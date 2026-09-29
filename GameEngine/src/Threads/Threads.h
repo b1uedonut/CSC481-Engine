@@ -38,8 +38,6 @@ public:
 
     void movingObjectThread(Object* movingObj, int minX, int maxX);
 
-    void runServerThread();
-
     //void run();
 
 };

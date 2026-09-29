@@ -84,11 +84,6 @@ void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
     }
 }
 
-void Thread::runServerThread() {
-    reply_handler();
-}
-
-
 //void Thread::run()
 //{
 //    if (i == 0)
@@ -176,11 +171,6 @@ void runMovingObject(Object* movingObj, int minX, int maxX) {
     std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
     thread.join();
     newThread->setBusy(false);
-}
-
-void wrapperRunServer(Thread* newThread) {
-    SDL_Log("20\n");
-    newThread->runServerThread();
 }
 
 void runServer() {
