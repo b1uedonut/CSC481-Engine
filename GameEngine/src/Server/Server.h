@@ -7,6 +7,7 @@
 #include <chrono>
 #include <list>
 #include<sstream>
+#include <atomic>
 
 // variable for parameter to be used in context creation call
 #define THREADS 1
@@ -20,6 +21,10 @@ typedef struct {
 extern int nextId;
 
 extern std::list<Player*> currentPositions;
+
+
+// Set to true by default; set to false when shutting down the application
+extern std::atomic<bool> isRunning;
 
 /*
 * (Utilizes M4 code starter on moodle)
