@@ -19,6 +19,8 @@ struct Timeline{
 
 	void update();
 
+	void setSpeed(float newSpeed);
+
 	void togglePause();
 };
 
