@@ -1,13 +1,8 @@
 #include"Client.h"
 #include <zmq.hpp>
-#include <iostream>
-#include <thread>
-#include <string>
-#include <chrono>
 
-std::vector<Object*> currentPlayers;
-
-std::string request_client(Object player) {
+std::list<Object*> currentPlayers;
+std::string request_client(Object *player) {
     // Create the context with appropriate number of threads
     zmq::context_t context(THREADS);
     // create a req-rep socket for communication
@@ -16,10 +11,10 @@ std::string request_client(Object player) {
     // bind the socket to a local host port(same as server's)
     while (true) {
         // String to send as request to the server
-        float xCoord = player.posX;
-        float yCoord = player.posY;
-        //unique player object id. needs to be initialized to negative one so it does not match a seerver id, then when returned that object id from server is official one
-        int id = player.objectId;
+        float xCoord = player->posX;
+        float yCoord = player->posY;
+        //unique player object id. needs to be initialized to negative one so it does not match a server id, then when returned that object id from server is official one
+        int id = player->objectId;
 
         std::string toServer = std::format("{},{},{};", id, xCoord, yCoord);
        
@@ -33,106 +28,76 @@ std::string request_client(Object player) {
         auto result = requester.recv(reply, zmq::recv_flags::none);
         if (result) {
             std::string reply_str(static_cast<char*>(reply.data()), reply.size());
+            //create string stream for delimeiter to separate player entities
+            std::stringstream ss(reply_str);
+            //current entity
+            std::string entity_str;
 
-            //track currentIdx of string
-            int currentIdx = 0;
+            // Split reply string by ';' delimiter for each player entity
+            while (std::getline(ss, entity_str, ';')) {
+                //if the entity string from getline is empty, continue and read in next entity (stuff up to next ;)
+                if (entity_str.empty()) continue;
 
-            int msgLength = static_cast<int>(reply_str.length());
-            int idIdx = 0;
-            int xIdx = 0;
-            int yIdx = 0;
+                //create string stream for this entity to separate and "delimit" each field 
+                std::stringstream entity_ss(entity_str);
+                //initialize tokens for storing delimited fields
+                std::string idToken, xToken, yToken;
 
-            //read player objects while currentIdx is less than string length
-            while (currentIdx < msgLength) {
-                //set initial index to use for substring of id
-                int initialIdx = currentIdx;
-                bool playerFound = false;
-                //pointer to playerObject if found
-                Object* player = nullptr;
+                //read in entity string up to next comma (no comma at end for y in actuality) and store in variable
+                if (std::getline(entity_ss, idToken, ',') &&
+                    std::getline(entity_ss, xToken, ',') &&
+                    std::getline(entity_ss, yToken)) {
 
-                //set currenChar to currentIdx of string
-                char currentChar = reply_str[currentIdx];
-                //while currrent char does not equal ,
-                while (currentChar != ',') {
-                    //increment the idIdx and currentChar
-                    idIdx++;
-                    currentIdx++;
-                    currentChar = reply_str[currentIdx];
-                }
+                    //store read in values in variables
+                    int retrievedId = std::stoi(idToken);
+                    float retrievedX = std::stof(xToken);
+                    float retrievedY = std::stof(yToken);
 
-                //increment past the comma
-                currentIdx++;
-                currentChar = reply_str[currentIdx];
+                    //bool for is player was found
+                    bool playerFound = false;
+                    //for each existing player in current players, look for matching id
+                    for (Object* existingPlayer : currentPlayers) {
+                        //if found, set boolean to true, set values, and break from for loop
+                        if (existingPlayer->objectId == retrievedId) {
+                            existingPlayer->posX = retrievedX;
+                            existingPlayer->posY = retrievedY;
+                            playerFound = true;
+                            break;
+                        }
+                    }
 
-                //get substring of id and convert to int
-                std::string sub = reply_str.substr(initialIdx, idIdx);
-                int retrievedId = std::stoi(sub);
+                    if (!playerFound) {
+                        //if player id wasn't assigned yet, find returned player with matching position and assign id to local player object
+                        if (player->objectId == -1 && player->posX == retrievedX && player->posY == retrievedY ) {
+                                player->objectId = retrievedId;
+                                currentPlayers.push_back(player);
+                        }
+                        else {
+                            //if player was never found, create a pointer to a new player object using getPlayer in ObjectHandler and push_back to currentPlayers
+                            Object* newPlayer = getPlayer();
+                            newPlayer->objectId = retrievedId;
+                            newPlayer->posX = retrievedX;
+                            newPlayer->posY = retrievedY;
+                            currentPlayers.push_back(newPlayer);
+                        }
 
-                //search for player and pass pointer to object if found
-                for (int i = 0; i < currentPlayers.size(); i++) {
-                    if (currentPlayers[i]->objectId == retrievedId) {
-                        playerFound = true;
-                        player = currentPlayers[i];
                     }
                 }
-
-                //while currrent char does not equal ,
-                while (currentChar != ',') {
-                    xIdx++;
-                    currentIdx++;
-                    currentChar = reply_str[currentIdx];
-                }
-
-                //get substring of xPos and convert to float, (idIdx + 1) to account for comma when calculating sixe of xPos
-                std::string subX = reply_str.substr(idIdx, xIdx - (idIdx + 1));
-                float retrievedX = std::stof(subX);
-
-                //if player was found change xPos
-                if (playerFound) {
-                    player->posX = retrievedX;
-                }
-
-                //increment past comma
-                currentIdx++;
-                currentChar = reply_str[currentIdx];
-
-                //while currentChar doesn't equal ;, char for end of objects
-                while (currentChar != ';') {
-                    yIdx++;
-                    currentIdx++;
-                    currentChar = reply_str[currentIdx];
-                }
-
-                //same as xPos substring
-                std::string subY = reply_str.substr(xIdx, yIdx - (xIdx + 1));
-                float retrievedY = std::stof(subY);
-
-                if (playerFound) {
-                    player->posY = retrievedY;
-                }
-
-                //if the player was never found, create a new player client for current players list and push to the back
-                if (!playerFound) {
-                    Object* newPlayer = getPlayer();
-                    newPlayer->objectId = retrievedId;
-                    newPlayer->posX = retrievedX;
-                    newPlayer->posY = retrievedY;
-                    currentPlayers.push_back(newPlayer);
-                }
-
-                //increment currentIdx to get past semi colon, but check that it is not the end of the message to prevent seg fault
-                currentIdx++;
-                if (currentIdx != msgLength) {
-                    currentChar = reply_str[currentIdx];
-
-                }
-
             }
+           
         }
-        
+        //prevention for thread throttling
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
     // Close the socket and context after use
     requester.close();
     context.close();
+
+    //upon client close, destroy list of pointers to objects, then clear list
+    for (Object* player : currentPlayers) {
+        destroyObject(player);
+    }
+    currentPlayers.clear();
+
 }
 

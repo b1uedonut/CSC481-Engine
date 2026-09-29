@@ -1,6 +1,12 @@
 #pragma once
 #include <zmq.hpp>
 #include <cstddef>
+#include <iostream>
+#include <thread>
+#include <string>
+#include <chrono>
+#include <list>
+#include<sstream>
 
 // variable for parameter to be used in context creation call
 #define THREADS 1
@@ -13,7 +19,7 @@ typedef struct {
 
 extern int nextId;
 
-extern std::vector<Player> currentPositions;
+extern std::list<Player*> currentPositions;
 
 /*
 * (Utilizes M4 code starter on moodle)

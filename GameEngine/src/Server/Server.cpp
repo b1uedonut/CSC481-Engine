@@ -1,16 +1,10 @@
 #include "Server.h"
-#include <zmq.hpp>
-#include <iostream>
-#include <thread>
-#include <string>
-#include <chrono>
-#include<cstddef>
 
 // variable for parameter to be used in context creation call
 #define THREADS 1
 
-int nextId = 1;
-std::vector<Player> currentPositions;
+int nextId = 0;
+std::list<Player*> currentPositions;
 
 void reply_handler() {
     // Create the context with appropriate number of threads
@@ -22,108 +16,77 @@ void reply_handler() {
     while (true) {
         // Recieve the message from the client in the socket
         zmq::message_t request;
-        responder.recv(request, zmq::recv_flags::none);
-        // Retrieve the message and convert to string and print to console 
+        //check that we actually recieved a message
+        auto result = responder.recv(request, zmq::recv_flags::none);
+        //if not continue to next iteration of while loop, recieving and checking next request
+        if (!result) continue;
+
+        //string of request from client
         std::string request_str(static_cast<char*>(request.data()), request.size());
 
-        //bool logic for each section of object (id, x, y)
-        bool endSection = false;
-        int idIdx = 0;
-
-        //while we have not reached end of current section of object 
-        while (!endSection) {
-            //if idIdx does not equal comma increment, else end section
-            if (request_str[idIdx] != ',') {
-                idIdx++;
-            }
-            else {
-                endSection = true;
-            }
+        // Strip trailing ';' if present, as we only need to delimit one entity unlike client. This allows us to delimit with a comma for all fields like client delimiting for entities
+        if (!request_str.empty() && request_str.back() == ';') {
+            request_str.pop_back();
         }
 
-        //get substring of id (no intialIdx like client bc no need for multiple object searches)
-        std::string sub = request_str.substr(0, idIdx);
-        int retrievedId = std::stoi(sub);
+        //create string stream for the client request string
+        std::stringstream ss(request_str);
+        //initialize tokens for storing delimited fields
+        std::string idToken, xToken, yToken;
 
-        bool playerExists = false;
-        //pointer to player obj
-        Player* player = nullptr;
+        //read in entity string up to next comma (no comma at end for y in actuality) and store in variable
+        if (std::getline(ss, idToken, ',') &&
+            std::getline(ss, xToken, ',') &&
+            std::getline(ss, yToken)) {
 
-        //search for player and if found, point to the player 
-        for (int i = 0; i < currentPositions.size(); i++) {
-            if (currentPositions[i].objectId == retrievedId) {
-                playerExists = true;
-                player = &currentPositions[i];
+            //store read in values in variables
+            int retrievedId = std::stoi(idToken);
+            float retrievedX = std::stof(xToken);
+            float retrievedY = std::stof(yToken);
+
+            //bool for is player was found
+            bool playerFound = false;
+            //for each existing player in current players, look for matching id
+            for (Player* existingPlayer : currentPositions) {
+                //if found, set boolean to true, set values, and break from for loop
+                if (existingPlayer->objectId == retrievedId) {
+                    existingPlayer->posX = retrievedX;
+                    existingPlayer->posY = retrievedY;
+                    playerFound = true;
+                    break;
+                }
             }
-        }
 
-        //reset bool for next section
-        endSection = false;
-        //plus one to skip comma
-        int xIdx = idIdx + 1;
-
-        while (!endSection) {
-            if (request_str[xIdx] != ',') {
-                xIdx++;
-            }
-            else {
-                endSection = true;
-            }
-        }
-
-        //get substring for x and convert to float (idIdx + 1 for start of substring after comma)
-        std::string subX = request_str.substr(idIdx + 1, xIdx - (idIdx + 1));
-        float retrievedX = std::stof(subX);
-
-        //if player exists, change x position to one from client
-        if (playerExists) {
-            player->posX = retrievedX;
-        }
-       
-        //reset bool
-        endSection = false;
-        //plus one to skip comma
-        int yIdx = xIdx + 1;
-
-        while (!endSection) {
-            if (request_str[yIdx] != ';') {
-                yIdx++;
-            }
-            else {
-                endSection = true;
+            //if player was never found, create a pointer to a new player object using getPlayer in ObjectHandler and push_back to currentPlayers
+            if (!playerFound) {
+                Player* newPlayer = new Player();
+                newPlayer->objectId = nextId;
+                newPlayer->posX = retrievedX;
+                newPlayer->posY = retrievedY;
+                currentPositions.push_back(newPlayer); //Construct a new player object
+                nextId++;
             }
         }
 
-        //same as xPos 
-        std::string subY = request_str.substr(xIdx + 1, yIdx - (xIdx + 1));
-        float retrievedY = std::stof(subY);
-
-        if (playerExists) {
-            player->posY = retrievedY;
-
-        }
-        
-        //if the Player does not exist, create a new player with sent values EXCEPT object id, use the next available objectID from header and increment, then push to list
-        if (!playerExists) {
-            Player newPlayer = { nextId, retrievedX, retrievedY };
-            nextId++;
-            currentPositions.push_back(newPlayer);
-        }
-        //initialize reply string
+        // build string for response of all listed Player objects in format expected (id, xPos, yPos)
         std::string reply_str = "";
-        //for each player in list convert fields to string and append to reply
-        for (int i = 0; i < currentPositions.size(); i++) {
-            reply_str.append(std::to_string(currentPositions[i].objectId)).append(",");
-            reply_str.append(std::to_string(currentPositions[i].posX)).append(",");
-            reply_str.append(std::to_string(currentPositions[i].posY)).append(";");
+        for (const auto& pos : currentPositions) {
+            reply_str += std::to_string(pos->objectId) + "," +
+                std::to_string(pos->posX) + "," +
+                std::to_string(pos->posY) + ";";
         }
 
-        // Construct a ZMQ message from a string and reply on the socket 
         zmq::message_t reply(reply_str.size());
-        memcpy(reply.data(), reply_str.data(), reply_str.size());
+        std::memcpy(reply.data(), reply_str.data(), reply_str.size());
         responder.send(reply, zmq::send_flags::none);
     }
     // Close the socket and context after use
     responder.close();
     context.close();
+
+    //upon client close, destroy list of pointers to objects, then clear list
+    for (Player* player : currentPositions) {
+        delete(player);
+    }
+    currentPositions.clear();
 }

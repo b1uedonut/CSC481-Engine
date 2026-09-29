@@ -1,16 +1,24 @@
 #pragma once
 #include <zmq.hpp>
+#include <iostream>
+#include <thread>
+#include <string>
+#include <chrono>
+#include <sstream>
+#include <format>
+#include <cstring>
+#include <list>
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"
 // variable for parameter to be used in context creation call
 # define THREADS 1
 
-extern std::vector<Object*> currentPlayers;
+extern std::list<Object*> currentPlayers;
 
 /*
 * (Utilizes M4 code starter on moodle)
 * request_client is called on when the user chooses the Request-Reply style communication for the client, in which
 * the client sends a request to the server and the server responds with a message of its own.
 */
-std::string request_client(Object player);
+std::string request_client(Object *player);
 
