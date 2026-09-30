@@ -2,24 +2,9 @@
 #include "../Server/Server.h"
 #include "../Client/Client.h"
 
-//Thread::Thread(int i, Thread* other, std::mutex* _mutex, std::condition_variable* _condition_variable)
-//{
-//    this->i = i; // set the id of this thread
-//    if (i == 0)
-//    {
-//        busy = false;
-//        this->other = NULL;
-//    }
-//    else
-//    {
-//        busy = false;
-//        this->other = other;
-//    }
-//
-//    this->_mutex = _mutex;
-//    this->_condition_variable = _condition_variable;
-//}
+//Uses code from the ThreadExample
 
+//Sets the threads fields
 void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _condition_variable) {
     this->i = i; // set the id of this thread
     this->busy = false;
@@ -27,6 +12,7 @@ void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _cond
     this->_condition_variable = _condition_variable;
 }
 
+//Gets a new thread from the thread pool
 Thread* getNewThread() {
     while (true) {
         for (Thread* t : threadList) {
@@ -39,17 +25,20 @@ Thread* getNewThread() {
 }
 
 
-bool Thread::isBusy()
+//Gets whether or not the thread is busy
+bool Thread::isBusy() 
 {
     std::lock_guard<std::mutex> lock(*_mutex);  // this locks the mutuex until the variable goes out of scope (i.e., when the function returns in this case)
     return busy;
 }
 
+//Sets the threads busy field
 void Thread::setBusy(bool isBusy) {
     std::lock_guard<std::mutex> lock(*_mutex);
     busy = isBusy;
 }
 
+//Applys physics to an object
 void Thread::handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde) {
     std::lock_guard<std::mutex> lock(*_mutex);
     applyPhysics(obj, forceX, forceY, magnitutde);
@@ -57,16 +46,19 @@ void Thread::handlePhysicsThread(Object* obj, float forceX, float forceY, float 
 
 bool moveLeft = true;
 
+//Gets if the moving object should be going left
 bool Thread::getIsLeft() {
     std::lock_guard<std::mutex> lock(*_mutex);
     return moveLeft;
 }
 
+//Sets the moveLeft field
 void Thread::setIsLeft(bool isMovingLeft) {
     std::lock_guard<std::mutex> lock(*_mutex);
     moveLeft = isMovingLeft;
 }
 
+//Handles the moving object
 void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
     if (movingObj->posX >= minX && getIsLeft()) {
         applyPhysics(movingObj, -1, 0, 25);
@@ -82,77 +74,12 @@ void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
     }
 }
 
-//void Thread::run()
-//{
-//    if (i == 0)
-//    {
-//        try
-//        {
-//            std::this_thread::sleep_for(std::chrono::milliseconds(4000));
-//            { // anonymous inner block to manage scop of mutex lock 
-//                std::unique_lock<std::mutex> cv_lock(*this->_mutex);
-//                std::cout << "Thread " << i << " is done sleeping" << std::endl;
-//                _condition_variable->notify_all();
-//                std::cout << "Thread " << i << " is notifying with busy=" << busy << std::endl;
-//            }
-//            std::cout << "Thread " << i << " is sleeping" << std::endl;
-//            std::this_thread::sleep_for(std::chrono::milliseconds(4000));
-//            { // anonymous inner block to manage scop of mutex lock 
-//                std::unique_lock<std::mutex> cv_lock(*this->_mutex);
-//                _condition_variable->notify_all();
-//                std::cout << "Thread " << i << " is notifying with busy=" << busy << std::endl;
-//            }
-//            std::cout << "Thread " << i << " is sleeping" << std::endl;
-//            std::this_thread::sleep_for(std::chrono::milliseconds(4000));
-//            { // anonymous inner block to manage scop of mutex lock 
-//                std::unique_lock<std::mutex> cv_lock(*this->_mutex);
-//                busy = !busy;
-//                _condition_variable->notify_all();
-//                std::cout << "Thread " << i << " is notifying with busy=" << busy << std::endl;
-//                std::cout << "Thread " << i << " is FINISHED!" << std::endl;
-//            }
-//        }
-//        catch (...)
-//        {
-//            std::cerr << "Thread " << i << " caught exception." << std::endl;
-//        }
-//    }
-//    else // id == 1
-//    {
-//        while (other->isBusy())
-//        {
-//            std::cout << "Thread " << i << " is waiting!" << std::endl;
-//            try
-//            {
-//                std::unique_lock<std::mutex> lock(*_mutex);
-//                _condition_variable->wait(lock);
-//                std::cout << "Thread " << i << " inside lock scope." << std::endl;
-//            }
-//            catch (...)
-//            {
-//                std::cerr << "Thread " << i << " caught exception." << std::endl;
-//            }
-//        }
-//        std::cout << "Thread " << i << " is FINISHED!" << std::endl;
-//    }
-//}
-
-///**
-// * Wrapper function because threads can't take pointers to member functions.
-// */
-//void runThread(Thread* fe)
-//{
-//    fe->run();
-//}
-
-/**
- * Wrapper function for updateObject because threads can't take pointers to member functions.
- */
-
+//Wrapper function for handle physics
 void wrapperHandlePhysics(Thread* newThread, Object* movingObj, float forceX, float forceY, float magnitutde) {
     newThread->handlePhysicsThread(movingObj, forceX, forceY, magnitutde);
 }
 
+//Creates a new thread to handle physics
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde) {
     Thread* newThread = getNewThread();
     std::thread thread(wrapperHandlePhysics, newThread, obj, forceX, forceY, magnitutde);
@@ -160,10 +87,12 @@ void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde)
     newThread->setBusy(false);
 }
 
+//Wrapper function for moving object
 void wrapperRunMovingObject(Thread* newThread, Object* movingObj, int minX, int maxX) {
     newThread->movingObjectThread(movingObj, minX, maxX);
 }
 
+//Creates a new thread to run a moving object
 void runMovingObject(Object* movingObj, int minX, int maxX) {
     Thread* newThread = getNewThread();
     std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
@@ -171,17 +100,19 @@ void runMovingObject(Object* movingObj, int minX, int maxX) {
     newThread->setBusy(false);
 }
 
+//Runs the server on a new thread
 void runServer() {
     std::thread serverThread(reply_handler);
     serverThread.detach();
 }
 
+//Runs the client on a new thread
 void runClient(Object* player) {
     std::thread clientThread(request_client, player);
     clientThread.detach();
 }
 
-
+//Starts the thread pool
 void startThreads()
 {
     std::condition_variable cv; //Does nothing as of now
@@ -209,6 +140,7 @@ void startThreads()
     //Continue if you want more threads
 }
 
+//Ends the thread pool
 void endThreads() {
     for (Thread* t : threadList) {
         free(t);

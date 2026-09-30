@@ -2,7 +2,7 @@
 #include "../Threads/Threads.h"
 #include <atomic>
 
-static bool gameRunning = true; //Controls if the game is running
+static bool running = true; //Controls if the game is running
 
 void start(Sprite* playerSprite); //For the general starting behavior needed for the game engine
 

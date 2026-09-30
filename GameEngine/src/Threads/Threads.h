@@ -28,27 +28,22 @@ public:
 
     bool isBusy(); //Returns if the current thread is busy
 
-    std::list<std::list<Object*>> getCollides();
+    bool getIsLeft(); //Gets whether or not the moving object should be moving left
 
-    bool getIsLeft();
+    void setIsLeft(bool isMovingLeft); //Sets whether or not the moving object should be moving left
 
-    void setIsLeft(bool isMovingLeft);
+    void handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde); //Runs apply Physics using the inputted parameters
 
-    void handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde);
-
-    void movingObjectThread(Object* movingObj, int minX, int maxX);
-
-    //void run();
+    void movingObjectThread(Object* movingObj, int minX, int maxX); //Handles a moving object
 
 };
 
 static std::list<Thread*> threadList; //A list of all out threads (Essentially the Thread Pool)
 static std::mutex globalMutex; //A global mutex lock so we don't have issues with the lock getting deleted between functions
 
-void runMovingObject(Object* movingObj, int minX, int maxX);
-void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde);
-void runServer();
-void runClient(Object* player);
-//void runThread(Thread* fe); //Does nothing as of now
+void runMovingObject(Object* movingObj, int minX, int maxX); //Creates a thread to handle moving objects
+void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde); //Creates a thread to handle physics
+void runServer(); //Runs a new server
+void runClient(Object* player); //Runs a new client using the player object
 void startThreads(); //Starts the ThreadPool and creates the Thread Objects
 void endThreads(); //Ends the ThreadPool and frees the Thread Objetcs
