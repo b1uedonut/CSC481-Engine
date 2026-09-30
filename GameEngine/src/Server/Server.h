@@ -12,19 +12,21 @@
 
 // variable for parameter to be used in context creation call
 #define THREADS 1
-
+//player object to store object ids and positions
 typedef struct {
 	int objectId;	
 	float posX;
 	float posY;
 } Player;
 
+//next id to assign object from server
 extern int nextId;
 
+//list of currentPositions for server to edit
 extern std::list<Player*> currentPositions;
 
 
-// Set to true by default; set to false when shutting down the application
+// Set to true by default; set to false when shutting down the application (allows for server and client to properly shut down and run exit code)
 extern std::atomic<bool> isRunning;
 
 /*

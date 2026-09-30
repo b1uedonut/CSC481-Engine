@@ -15,6 +15,7 @@
 // variable for parameter to be used in context creation call
 # define THREADS 1
 
+//mutex lock for handling objects list
 extern std::mutex currentPlayersMutex;
 
 /*
