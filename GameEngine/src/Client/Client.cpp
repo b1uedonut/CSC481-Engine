@@ -20,12 +20,14 @@ void request_client(Object *player) {
         //unique player object id. needs to be initialized to negative one so it does not match a server id, then when returned that object id from server is official one
         int id = player->objectId;
 
+        //convert field to string for server message
         std::string toServer = std::format("{},{},{};", id, xCoord, yCoord);
        
         zmq::message_t request(toServer.size());
 
         memcpy(request.data(), toServer.data(), toServer.size());
 
+        //send message to server
         requester.send(request, zmq::send_flags::none);
 
         // Create a zmq message with the above string 
@@ -34,6 +36,7 @@ void request_client(Object *player) {
         // Recieve message from the socket and print to console
         auto result = requester.recv(reply, zmq::recv_flags::none);
 
+        //if result from server is empty
         if (!result) {
             // Receive timed out or failed. Close and recreate socket to reset ZMQ REQ state
             requester.close();
@@ -72,18 +75,21 @@ void request_client(Object *player) {
                     float retrievedY = std::stof(yToken);
                     
                     {
+                        //take mutex lock for handling objects list to prevent race conditions with threads
                         std::unique_lock<std::mutex> lock(currentPlayersMutex, std::try_to_lock);
 
                         // If the main thread is busy or suspended, skip processing this frame safely
                         if (!lock.owns_lock()) {
                             std::this_thread::sleep_for(std::chrono::milliseconds(16));
                             continue;
-                        }                        //bool for is player was found
+                        }                        
+                        //bool for is player was found
                         bool playerFound = false;
                         //for each existing player in current players, look for matching id
                         for (Object* existingPlayer : objects) {
                             //if found, set boolean to true, set values, and break from for loop
                             if (existingPlayer->objectId == retrievedId) {
+                                //if not this player, update positions
                                 if (existingPlayer->objectId != player->objectId) {
                                     existingPlayer->posX = retrievedX;
                                     existingPlayer->posY = retrievedY;
@@ -93,10 +99,13 @@ void request_client(Object *player) {
                             }
                         }
 
+                        //if this player was not found
                         if (!playerFound) {
+                            //if this player is new, immediately set to retrieved id as server pushes new player id to front of response
                             if (player->objectId == -1) {
                                 player->objectId = retrievedId;
                             }
+                            //if not new creation locally or id already assigned, dont touch this player and create new player for object list
                             else if (retrievedId != player->objectId) {
                                 // Only create object if it's a genuine remote player
                                 Object* newPlayer = createObjects(playerName, playerWidth, playerHeight,
