@@ -28,14 +28,12 @@ void Timeline::setSpeed(float newSpeed) {
 
 void Timeline::togglePause() {
 	if (!paused) {
-		SDL_Log("2\n");
 		elapsedPausedTime = 0;
 		lastPausedTime = SDL_GetTicks();
 		speed = 0;
 		paused = true;
 	}
 	else {
-		SDL_Log("1\n");
 		speed = 1.0;
 		paused = false;
 	}

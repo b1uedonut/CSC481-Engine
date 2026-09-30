@@ -115,7 +115,7 @@ void runClient(Object* player) {
 //Starts the thread pool
 void startThreads()
 {
-    std::condition_variable cv; //Does nothing as of now
+    std::condition_variable cv;
 
     Thread* thread1 = (Thread*)malloc(sizeof(Thread));
     thread1->setThread(0, &globalMutex, &cv);
