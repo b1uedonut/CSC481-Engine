@@ -2,6 +2,8 @@
 #include <SDL3/SDL.h>
 #include <chrono>
 
+// Timeline struct that contains all the timeline variables and
+// functions within the struct itself
 struct Timeline{
 	double prevTime = 0;
 	double currentTime = 0;
@@ -24,4 +26,5 @@ struct Timeline{
 	void togglePause();
 };
 
+// Single timeline instance for usage
 static Timeline timeLineInstance = {};
