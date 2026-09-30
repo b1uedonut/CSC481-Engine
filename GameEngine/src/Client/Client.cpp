@@ -1,8 +1,8 @@
 #include"Client.h"
 #include <zmq.hpp>
 
-std::list<Object*> currentPlayers;
-
+//std::list<Object*> currentPlayers;
+std::mutex currentPlayersMutex;
 void request_client(Object *player) {
     // Create the context with appropriate number of threads
     zmq::context_t context(THREADS);
@@ -34,7 +34,17 @@ void request_client(Object *player) {
         // Recieve message from the socket and print to console
         auto result = requester.recv(reply, zmq::recv_flags::none);
 
-        if (result) {
+        if (!result) {
+            // Receive timed out or failed. Close and recreate socket to reset ZMQ REQ state
+            requester.close();
+            requester = zmq::socket_t(context, zmq::socket_type::req);
+            requester.set(zmq::sockopt::rcvtimeo, 500);
+            requester.connect("tcp://localhost:5555");
+            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+            continue;
+        }
+
+
             std::string reply_str(static_cast<char*>(reply.data()), reply.size());
             //create string stream for delimeiter to separate player entities
             std::stringstream ss(reply_str);
@@ -60,39 +70,46 @@ void request_client(Object *player) {
                     int retrievedId = std::stoi(idToken);
                     float retrievedX = std::stof(xToken);
                     float retrievedY = std::stof(yToken);
+                    
+                    {
+                        std::unique_lock<std::mutex> lock(currentPlayersMutex, std::try_to_lock);
 
-                    //bool for is player was found
-                    bool playerFound = false;
-                    //for each existing player in current players, look for matching id
-                    for (Object* existingPlayer : currentPlayers) {
-                        //if found, set boolean to true, set values, and break from for loop
-                        if (existingPlayer->objectId == retrievedId) {
-                            existingPlayer->posX = retrievedX;
-                            existingPlayer->posY = retrievedY;
-                            playerFound = true;
-                            break;
+                        // If the main thread is busy or suspended, skip processing this frame safely
+                        if (!lock.owns_lock()) {
+                            std::this_thread::sleep_for(std::chrono::milliseconds(16));
+                            continue;
+                        }                        //bool for is player was found
+                        bool playerFound = false;
+                        //for each existing player in current players, look for matching id
+                        for (Object* existingPlayer : objects) {
+                            //if found, set boolean to true, set values, and break from for loop
+                            if (existingPlayer->objectId == retrievedId) {
+                                if (existingPlayer->objectId != player->objectId) {
+                                    existingPlayer->posX = retrievedX;
+                                    existingPlayer->posY = retrievedY;
+                                }
+                                playerFound = true;
+                                break;
+                            }
                         }
-                    }
 
-                    if (!playerFound) {
-                        //if player id wasn't assigned yet, find returned player with matching position and assign id to local player object
-                        if (player->objectId == -1 && player->posX == retrievedX && player->posY == retrievedY ) {
+                        if (!playerFound) {
+                            if (player->objectId == -1) {
                                 player->objectId = retrievedId;
-                                currentPlayers.push_back(player);
+                            }
+                            else if (retrievedId != player->objectId) {
+                                // Only create object if it's a genuine remote player
+                                Object* newPlayer = createObjects(playerName, playerWidth, playerHeight,
+                                    retrievedX, retrievedY, playerSpeed,
+                                    playerJumpspeed, playerGravity,
+                                    playerSprite, playerIsMoveable);
+                                newPlayer->objectId = retrievedId;
+                            }
                         }
-                        else {
-                            //if player was never found, create a pointer to a new player object using getPlayer in ObjectHandler and push_back to currentPlayers
-                            Object* newPlayer = getPlayer();
-                            newPlayer->objectId = retrievedId;
-                            newPlayer->posX = retrievedX;
-                            newPlayer->posY = retrievedY;
-                            currentPlayers.push_back(newPlayer);
-                        }
-
                     }
+                    
                 }
-            }
-           
+                    
         }
         //prevention for thread throttling
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
@@ -100,11 +117,5 @@ void request_client(Object *player) {
     // Close the socket and context after use
     requester.close();
     context.close();
-
-    //upon client close, destroy list of pointers to objects, then clear list
-    for (Object* player : currentPlayers) {
-        destroyObject(player);
-    }
-    currentPlayers.clear();
 }
 

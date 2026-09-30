@@ -50,7 +50,7 @@ void Thread::setBusy(bool isBusy) {
     busy = isBusy;
 }
 
-void Thread::handlePhysicsThread( Object* obj, float forceX, float forceY, float magnitutde) {
+void Thread::handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde) {
     std::lock_guard<std::mutex> lock(*_mutex);
     applyPhysics(obj, forceX, forceY, magnitutde);
 }

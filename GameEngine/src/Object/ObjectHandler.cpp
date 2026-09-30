@@ -72,10 +72,6 @@ void drawSprites(SDL_Renderer* renderer) {
 	for (Object* o : objects) {
 		drawSprite(renderer, o->posX, o->posY, o->sRend);
 	}
-	for (Object* o : currentPlayers) {
-		SDL_Log("10000000000000000000000000\n");
-		drawSprite(renderer, o->posX, o->posY, o->sRend);
-	}
 }
 
 void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMoveable) {
@@ -89,9 +85,4 @@ void setPlayer(const char* name, int width, int height, float posX, float posY, 
 	playerGravity = gravity;
 	playerSprite = sprite;
 	playerIsMoveable = isMoveable;
-}
-
-Object* getPlayer() {
-	Object* thisPlayer = createObjects(playerName, playerWidth, playerHeight, playerPosX, playerPosY, playerSpeed, playerJumpspeed, playerGravity, playerSprite, playerIsMoveable);
-	return thisPlayer;
 }

@@ -22,6 +22,7 @@ Object* createObject(const char* name, int objectID, int width, int height, floa
 		newObject->sRend = sRend;
 		newObject->gravity = gravity;
 		newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
+		newObject->objectId = objectID;
 	}
 	return newObject;
 }

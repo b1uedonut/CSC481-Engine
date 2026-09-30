@@ -7,6 +7,7 @@
 #include <sstream>
 #include <format>
 #include <cstring>
+#include <mutex>
 #include <list>
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"
@@ -14,7 +15,7 @@
 // variable for parameter to be used in context creation call
 # define THREADS 1
 
-extern std::list<Object*> currentPlayers;
+extern std::mutex currentPlayersMutex;
 
 /*
 * (Utilizes M4 code starter on moodle)
