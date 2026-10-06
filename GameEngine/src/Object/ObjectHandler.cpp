@@ -66,6 +66,7 @@ void destroyObjects() {
 		destroySprite(o->sRend);
 		destroyObject(o);
 	}
+	objects.clear();
 }
 
 void drawSprites(SDL_Renderer* renderer) {

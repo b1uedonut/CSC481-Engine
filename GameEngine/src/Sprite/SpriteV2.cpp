@@ -3,6 +3,7 @@
 //#include <SDL3/SDL_main.h>
 #include "SpriteV2.h"
 #include <string>
+#include <stdexcept>
 
 //*************Uses Code from the Feeling Loopy Activity
 
@@ -11,7 +12,7 @@ Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int fr
     Sprite* newSprite = (Sprite*)malloc(sizeof(Sprite));
     // If fails, return NULL
     if (!newSprite) {
-        return NULL;
+        return nullptr;
     }
     // Set sprite values to given constructor params
 	newSprite->pngPath = pngPath;
@@ -54,11 +55,13 @@ Sprite* createSprite(const char* pngPath, int frameCount, int frameWidth, int fr
 }
 
 void destroySprite(Sprite* sprite) {
-    if (sprite->texture) {
-        SDL_DestroyTexture(sprite->texture);
-        sprite->texture = nullptr;
+    if (sprite != nullptr) {
+        if (sprite->texture) {
+            SDL_DestroyTexture(sprite->texture);
+            sprite->texture = nullptr;
+        }
+        free(sprite);
     }
-    free(sprite);
 }
 
 void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
