@@ -2,7 +2,7 @@
 #include <zmq.hpp>
 
 //std::list<Object*> currentPlayers;
-std::mutex currentPlayersMutex;
+std::mutex objectsListLock;
 void request_client(Object *player) {
     // Create the context with appropriate number of threads
     zmq::context_t context(THREADS);

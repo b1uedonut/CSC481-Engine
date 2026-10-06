@@ -51,3 +51,7 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 		obj->collisionBox->y = obj->posY;
 	}
 }
+
+void setComponent(Object* obj, const char* name, Component value) {
+	obj->objComponents[name] = value;
+}
