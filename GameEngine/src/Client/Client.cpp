@@ -76,7 +76,7 @@ void request_client(Object *player) {
                     
                     {
                         //take mutex lock for handling objects list to prevent race conditions with threads
-                        std::unique_lock<std::mutex> lock(currentPlayersMutex, std::try_to_lock);
+                        std::unique_lock<std::mutex> lock(objectsListLock, std::try_to_lock);
 
                         // If the main thread is busy or suspended, skip processing this frame safely
                         if (!lock.owns_lock()) {

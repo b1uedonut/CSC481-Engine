@@ -16,7 +16,7 @@
 # define THREADS 1
 
 //mutex lock for handling objects list
-extern std::mutex currentPlayersMutex;
+extern std::mutex objectsListLock;
 
 /*
 * (Utilizes M4 code starter on moodle)
