@@ -38,8 +38,9 @@ public:
 
 };
 
-static std::list<Thread*> threadList; //A list of all out threads (Essentially the Thread Pool)
+static std::list<Thread*> threadPool; //A list of all out threads (Essentially the Thread Pool)
 static std::mutex globalMutex; //A global mutex lock so we don't have issues with the lock getting deleted between functions
+static std::condition_variable cv;
 
 void runMovingObject(Object* movingObj, int minX, int maxX); //Creates a thread to handle moving objects
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde); //Creates a thread to handle physics

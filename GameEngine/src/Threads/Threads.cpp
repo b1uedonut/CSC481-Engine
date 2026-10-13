@@ -15,7 +15,7 @@ void Thread::setThread(int i, std::mutex* _mutex, std::condition_variable* _cond
 //Gets a new thread from the thread pool
 Thread* getNewThread() {
     while (true) {
-        for (Thread* t : threadList) {
+        for (Thread* t : threadPool) {
             if (!t->isBusy()) {
                 t->setBusy(true);
                 return t;
@@ -40,8 +40,9 @@ void Thread::setBusy(bool isBusy) {
 
 //Applys physics to an object
 void Thread::handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde) {
-    std::lock_guard<std::mutex> lock(*_mutex);
+    //std::lock_guard<std::mutex> lock(*_mutex);
     applyPhysics(obj, forceX, forceY, magnitutde);
+    this->setBusy(false);
 }
 
 bool moveLeft = true;
@@ -60,17 +61,21 @@ void Thread::setIsLeft(bool isMovingLeft) {
 
 //Handles the moving object
 void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
-    if (movingObj->posX >= minX && getIsLeft()) {
-        applyPhysics(movingObj, -1, 0, 25);
-    }
-    else if (movingObj->posX <= minX && moveLeft) {
-        setIsLeft(false);
-    }
-    else if (movingObj->posX >= maxX && !moveLeft) {
-        setIsLeft(true);
-    }
-    else {
-        applyPhysics(movingObj, 1, 0, 25);
+    if (running) {
+        if (movingObj->posX >= minX && getIsLeft()) {
+            applyPhysics(movingObj, -1, 0, 25);
+        }
+        else if (movingObj->posX <= minX && moveLeft) {
+            setIsLeft(false);
+        }
+        else if (movingObj->posX >= maxX && !moveLeft) {
+            setIsLeft(true);
+        }
+        else {
+            applyPhysics(movingObj, 1, 0, 25);
+        }
+
+        this->setBusy(false);
     }
 }
 
@@ -83,8 +88,7 @@ void wrapperHandlePhysics(Thread* newThread, Object* movingObj, float forceX, fl
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde) {
     Thread* newThread = getNewThread();
     std::thread thread(wrapperHandlePhysics, newThread, obj, forceX, forceY, magnitutde);
-    thread.join();
-    newThread->setBusy(false);
+    thread.detach();
 }
 
 //Wrapper function for moving object
@@ -96,8 +100,7 @@ void wrapperRunMovingObject(Thread* newThread, Object* movingObj, int minX, int 
 void runMovingObject(Object* movingObj, int minX, int maxX) {
     Thread* newThread = getNewThread();
     std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
-    thread.join();
-    newThread->setBusy(false);
+    thread.detach();
 }
 
 //Runs the server on a new thread
@@ -115,34 +118,32 @@ void runClient(Object* player) {
 //Starts the thread pool
 void startThreads()
 {
-    std::condition_variable cv;
-
     Thread* thread1 = (Thread*)malloc(sizeof(Thread));
     thread1->setThread(0, &globalMutex, &cv);
-    threadList.push_front(thread1);
+    threadPool.push_front(thread1);
 
     Thread* thread2 = (Thread*)malloc(sizeof(Thread));
     thread2->setThread(1, &globalMutex, &cv);
-    threadList.push_front(thread2);
+    threadPool.push_front(thread2);
 
     Thread* thread3 = (Thread*)malloc(sizeof(Thread));
     thread3->setThread(1, &globalMutex, &cv);
-    threadList.push_front(thread3);
+    threadPool.push_front(thread3);
 
     Thread* thread4 = (Thread*)malloc(sizeof(Thread));
     thread4->setThread(1, &globalMutex, &cv);
-    threadList.push_front(thread4);
+    threadPool.push_front(thread4);
 
     Thread* thread5 = (Thread*)malloc(sizeof(Thread));
     thread5->setThread(1, &globalMutex, &cv);
-    threadList.push_front(thread5);
+    threadPool.push_front(thread5);
 
     //Continue if you want more threads
 }
 
 //Ends the thread pool
 void endThreads() {
-    for (Thread* t : threadList) {
+    for (Thread* t : threadPool) {
         free(t);
     }
 }
