@@ -20,12 +20,12 @@ extern float playerSpeed;
 extern float playerJumpspeed;
 extern float playerGravity;
 extern Sprite* playerSprite;
-extern bool playerIsMoveable;
+extern bool playerIsMovable;
 
 //call this to to set new player values
 void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMoveable);
 
-Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend, bool isMovable); // Create objects and assign them to their lists
+Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable); // Create objects and assign them to their lists
 std::list<std::list<Object*>> checkCollisions(); // Checks list of moved objects against objects and returns collisions in the format [Collider, Collidee]
 void updateObjects(float deltaTime); //Updates all objects
 void destroyObjects(); //Destroys all objects

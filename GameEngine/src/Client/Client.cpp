@@ -108,10 +108,19 @@ void request_client(Object *player) {
                             //if not new creation locally or id already assigned, dont touch this player and create new player for object list
                             else if (retrievedId != player->objectId) {
                                 // Only create object if it's a genuine remote player
+
+                                //added retrieved Id to object creation, should be fine. Also changed params to set components
                                 Object* newPlayer = createObjects(playerName, playerWidth, playerHeight,
-                                    retrievedX, retrievedY, playerSpeed,
-                                    playerJumpspeed, playerGravity,
-                                    playerSprite, playerIsMoveable);
+                                    retrievedX, retrievedY, playerIsMovable);
+
+                                setComponent(newPlayer, "speed", playerSpeed);
+                                setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
+                                setComponent(newPlayer, "gravity", playerGravity);
+                                setComponent(newPlayer, "sprite", playerSprite);
+
+                                 //playerSpeed,
+                                 //   playerJumpspeed, playerGravity,
+                                 //   playerSprite, playerIsMoveable)
                                 newPlayer->objectId = retrievedId;
                             }
                         }

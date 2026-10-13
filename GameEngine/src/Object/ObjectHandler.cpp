@@ -15,12 +15,14 @@ float playerSpeed = 0.0f;
 float playerJumpspeed = 0.0f;
 float playerGravity = 0.0f;
 Sprite* playerSprite = nullptr;
-bool playerIsMoveable = false;
+bool playerIsMovable = false;
 
 int objectCount = 0;
 
-Object* createObjects(const char* name, int width, int height, float posX, float posY, float speed, float jumpSpeed, float gravity, Sprite* sRend, bool isMovable) {
-	Object* newObject = createObject(name, objectCount, width, height, posX, posY, speed, jumpSpeed, gravity, sRend); //Create a new object
+ //float speed, float jumpSpeed, float gravity, Sprite* sRend removed params for obj restructure
+Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable) {
+	//speed, jumpSpeed, gravity, sRend removed params
+	Object* newObject = createObject(name, objectCount, width, height, posX, posY); //Create a new object
 	if (!newObject) {
 		return NULL;
 	}
@@ -46,8 +48,14 @@ std::list<std::list<Object*>> checkCollisions() {
 			if (o == p) {
 				continue; //If the objects are the same, continue
 			}
-			if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
-				collisions.push_back({ o, p }); //Add objects to the 2D array
+			if (hasComponent(o, "collisionBox") && hasComponent(p, "collisionBox")) {
+
+				if (SDL_HasRectIntersectionFloat(getComponent<SDL_FRect*>(o, "collisionBox"), getComponent<SDL_FRect*>(p, "collisionBox"))) { //If the collision boxes for the objects overlap
+					collisions.push_back({ o, p }); //Add objects to the 2D array
+				}
+				//if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
+				//	collisions.push_back({ o, p }); //Add objects to the 2D array
+				//}
 			}
 		}
 	}
@@ -63,7 +71,11 @@ void updateObjects(float deltaTime) {
 
 void destroyObjects() {
 	for (Object* o : objects) {
-		destroySprite(o->sRend);
+		if (hasComponent(o, "sprite")) {
+			destroySprite(getComponent<Sprite*>(o, "sprite"));
+			o->objComponents.erase("sprite");
+			//destroySprite(o->sRend);
+		}
 		destroyObject(o);
 	}
 	objects.clear();
@@ -71,11 +83,14 @@ void destroyObjects() {
 
 void drawSprites(SDL_Renderer* renderer) {
 	for (Object* o : objects) {
-		drawSprite(renderer, o->posX, o->posY, o->sRend);
+		if (hasComponent(o, "sprite")) {
+			drawSprite(renderer, o->posX, o->posY, getComponent<Sprite*>(o, "sprite"));
+			//drawSprite(renderer, o->posX, o->posY, o->sRend);
+		}
 	}
 }
 
-void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMoveable) {
+void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMovable) {
 	playerName = name;
 	playerWidth = width;
 	playerHeight = height;
@@ -85,5 +100,5 @@ void setPlayer(const char* name, int width, int height, float posX, float posY, 
 	playerJumpspeed = jumpspeed;
 	playerGravity = gravity;
 	playerSprite = sprite;
-	playerIsMoveable = isMoveable;
+	playerIsMovable = isMovable;
 }
