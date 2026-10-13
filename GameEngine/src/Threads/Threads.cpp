@@ -74,9 +74,9 @@ void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
         else {
             applyPhysics(movingObj, 1, 0, 25);
         }
-
-        this->setBusy(false);
     }
+
+    this->setBusy(false);
 }
 
 //Wrapper function for handle physics
@@ -141,9 +141,17 @@ void startThreads()
     //Continue if you want more threads
 }
 
+void destroyThread(Thread* t) {
+    while (t->isBusy()) {
+        //Wait
+    }
+
+    free(t);
+}
+
 //Ends the thread pool
 void endThreads() {
     for (Thread* t : threadPool) {
-        free(t);
+        destroyThread(t);
     }
 }
