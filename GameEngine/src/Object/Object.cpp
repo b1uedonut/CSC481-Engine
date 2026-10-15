@@ -93,10 +93,10 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 	
 }
 
-void setComponent(Object* obj, const char* name, Component value) {
-	obj->objComponents[name] = value;
+void setComponent(Object* obj, const std::string& key, Component value) {
+	obj->objComponents[key] = value;
 }
 
-bool hasComponent(Object* obj, const char* name){
-	return obj->objComponents.find(name) != obj->objComponents.end();
+bool hasComponent(Object* obj, const std::string& key){
+	return obj->objComponents.find(key) != obj->objComponents.end();
 }

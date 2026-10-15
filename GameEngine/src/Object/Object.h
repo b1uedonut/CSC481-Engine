@@ -3,6 +3,7 @@
 #include <math.h>
 #include <map>
 #include <variant>
+#include <string>
 
 //this class is to be purely virtual, as stated in slides
 
@@ -15,7 +16,7 @@ typedef struct {
 	int height;
 	float posX;
 	float posY;
-	std::map<const char*, Component> objComponents;
+	std::map<std::string, Component> objComponents;
 	//float targetPosX;
 	//float targetPosY;
 	//float speed;
@@ -35,12 +36,12 @@ void changeTargetPosition(Object* obj, float newPosX, float newPosY);
 
 void updateObject(Object* obj, float deltaTime);
 
-void setComponent(Object* obj, const char* name, Component value);
+void setComponent(Object* obj, const std::string& key, Component value);
 
-bool hasComponent(Object* obj, const char* name);
+bool hasComponent(Object* obj, const std::string& key);
 
 //boiler plate code for getComponent, need to be in header because it is a template
 template <typename T>
-T getComponent(Object* obj, const char* name) {
-	return std::get<T>(obj->objComponents.at(name));
+T getComponent(Object* obj, const std::string& key) {
+	return std::get<T>(obj->objComponents.at(key));
 }
