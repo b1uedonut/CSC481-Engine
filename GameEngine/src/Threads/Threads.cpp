@@ -60,19 +60,33 @@ void Thread::setIsLeft(bool isMovingLeft) {
 }
 
 //Handles the moving object
-void Thread::movingObjectThread(Object* movingObj, int minX, int maxX, bool isXorY) {
-    if (running) {
-        if (movingObj->posX >= minX && getIsLeft()) {
+void Thread::movingObjectThread(Object* movingObj, int min, int max, bool isXorY) {
+    if (running && !isXorY) {
+        if (movingObj->posX >= min && getIsLeft()) {
             applyPhysics(movingObj, -1, 0, 25);
         }
-        else if (movingObj->posX <= minX && moveLeft) {
+        else if (movingObj->posX <= min && moveLeft) {
             setIsLeft(false);
         }
-        else if (movingObj->posX >= maxX && !moveLeft) {
+        else if (movingObj->posX >= max && !moveLeft) {
             setIsLeft(true);
         }
         else {
             applyPhysics(movingObj, 1, 0, 25);
+        }
+    }
+    else if (running) {
+        if (movingObj->posY >= min && getIsLeft()) {
+            applyPhysics(movingObj, 0, -1, 25);
+        }
+        else if (movingObj->posY <= min && moveLeft) {
+            setIsLeft(false);
+        }
+        else if (movingObj->posY >= max && !moveLeft) {
+            setIsLeft(true);
+        }
+        else {
+            applyPhysics(movingObj, 0, 1, 25);
         }
     }
 

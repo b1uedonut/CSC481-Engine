@@ -9,14 +9,14 @@
 
 
 Object::Object(const char* name, int objectID, int width, int height, float posX, float posY) {
-	Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
-	if (newObject) {
-		newObject->name = name;
-		newObject->objectId = objectID;
-		newObject->width = width;
-		newObject->height = height;
-		newObject->posX = posX;
-		newObject->posY = posY;
+	//Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
+	this->name = name;
+	this->objectId = objectID;
+	this->width = width;
+	this->height = height;
+	this->posX = posX;
+	this->posY = posY;
+	//if (newObject) {
 		//newObject->targetPosX = posX;
 		//newObject->targetPosY = posY;
 		//newObject->speed = speed;
@@ -24,7 +24,7 @@ Object::Object(const char* name, int objectID, int width, int height, float posX
 		//newObject->sRend = sRend;
 		//newObject->gravity = gravity;
 		//newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
-	}
+	//}
 }
 
 

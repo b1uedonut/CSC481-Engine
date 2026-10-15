@@ -35,6 +35,8 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
 	}
 
+	setComponent(newObject, "collisionBox", new SDL_FRect(posX, posY, width, height));
+
 	newObject->objectId = -1;
 
 	objects.push_front(newObject); //Put the object in the objects list
