@@ -7,11 +7,11 @@ void applyPhysics(Object* obj, float forceX, float forceY, float magnitute) {
 	float PosY = forceY * magnitute; 
 
 	if (hasComponent(obj, "targetPosX")) {
-		PosX += getComponent<float>(obj, "targetPosX") - obj->posX;
+		PosX += obj->getComponent<float>("targetPosX") - obj->posX;
 		//PosX += (obj->targetPosX - obj->posX);
 	}
 	if (hasComponent(obj, "targetPosY")) {
-		PosY += getComponent<float>(obj, "targetPosY") - obj->posY;//Add the direction of the force to the direction of the target position
+		PosY += obj->getComponent<float>("targetPosY") - obj->posY;//Add the direction of the force to the direction of the target position
 		//PosY += (obj->targetPosY - obj->posY);
 	}
 	

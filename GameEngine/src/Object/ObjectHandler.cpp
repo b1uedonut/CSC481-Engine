@@ -52,7 +52,7 @@ std::list<std::list<Object*>> checkCollisions() {
 			}
 			if (hasComponent(o, "collisionBox") && hasComponent(p, "collisionBox")) {
 
-				if (SDL_HasRectIntersectionFloat(getComponent<SDL_FRect*>(o, "collisionBox"), getComponent<SDL_FRect*>(p, "collisionBox"))) { //If the collision boxes for the objects overlap
+				if (SDL_HasRectIntersectionFloat(o->getComponent<SDL_FRect*>("collisionBox"), p->getComponent<SDL_FRect*>("collisionBox"))) { //If the collision boxes for the objects overlap
 					collisions.push_back({ o, p }); //Add objects to the 2D array
 				}
 				//if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
@@ -74,7 +74,7 @@ void updateObjects(float deltaTime) {
 void destroyObjects() {
 	for (Object* o : objects) {
 		if (hasComponent(o, "sprite")) {
-			destroySprite(getComponent<Sprite*>(o, "sprite"));
+			destroySprite(o->getComponent<Sprite*>("sprite"));
 			o->objComponents.erase("sprite");
 			//destroySprite(o->sRend);
 		}
@@ -86,7 +86,7 @@ void destroyObjects() {
 void drawSprites(SDL_Renderer* renderer) {
 	for (Object* o : objects) {
 		if (hasComponent(o, "sprite")) {
-			drawSprite(renderer, o->posX, o->posY, getComponent<Sprite*>(o, "sprite"));
+			drawSprite(renderer, o->posX, o->posY, o->getComponent<Sprite*>("sprite"));
 			//drawSprite(renderer, o->posX, o->posY, o->sRend);
 		}
 	}

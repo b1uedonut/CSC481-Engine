@@ -22,6 +22,12 @@ public:
 	std::map<std::string, Component> objComponents;
 
 	Object(const char* name, int objectID, int width, int height, float posX, float posY);
+
+	//boiler plate code for getComponent, need to be in header because it is a template
+	template <typename T>
+	T getComponent(const std::string& key) {
+		return std::get<T>(objComponents.at(key));
+	}
 	//void destroyObject();
 };
 
@@ -57,8 +63,4 @@ void setComponent(Object* obj, const std::string& key, Component value);
 
 bool hasComponent(Object* obj, const std::string& key);
 
-//boiler plate code for getComponent, need to be in header because it is a template
-template <typename T>
-T getComponent(Object* obj, const std::string& key) {
-	return std::get<T>(obj->objComponents.at(key));
-}
+

@@ -39,17 +39,17 @@ void changeTargetPosition(Object* obj, float newPosX, float newPosY) { //Change 
 
 void updateObject(Object* obj, float deltaTime) { //Move the object towards the target position
 	if (hasComponent(obj, "targetPosX") && hasComponent(obj, "targetPosX")) {
-		float distLeftX = getComponent<float>(obj, "targetPosX") - obj->posX;
-		float distLeftY = getComponent<float>(obj, "targetPosY") - obj->posY;
+		float distLeftX = obj->getComponent<float>("targetPosX") - obj->posX;
+		float distLeftY = obj->getComponent<float>( "targetPosY") - obj->posY;
 		//float distLeftX = obj->targetPosX - obj->posX;
 		//float distLeftY = obj->targetPosY - obj->posY;
 		if (abs(distLeftX) > 0.05) {
 			if (hasComponent(obj, "speed")) {
-				obj->posX += (getComponent<float>(obj, "speed") * (distLeftX / abs(distLeftX)) * deltaTime); //Move the object in the X direction
+				obj->posX += (obj->getComponent<float>("speed") * (distLeftX / abs(distLeftX)) * deltaTime); //Move the object in the X direction
 				//obj->posX += (obj->speed * (distLeftX / abs(distLeftX)) * deltaTime);
 			}
 			if (hasComponent(obj, "collisionBox")) {
-				SDL_FRect* collisionBox = getComponent<SDL_FRect*>(obj, "collisionBox");
+				SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
 				collisionBox->x = obj->posX; //Update the collision box to the objects position
 				setComponent(obj, "collisionBox", collisionBox);
 				//obj->collisionBox->x = obj->posX; 
@@ -57,27 +57,27 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 		}
 		if (abs(distLeftY) > 0.05) {
 			if (hasComponent(obj, "jumpSpeed")) {
-				obj->posY += (getComponent<float>(obj, "jumpSpeed") * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
+				obj->posY += (obj->getComponent<float>("jumpSpeed") * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
 				//obj->posY += (obj->jumpSpeed * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
 			}
 			if (hasComponent(obj, "collisionBox")) {
-				SDL_FRect* collisionBox = getComponent<SDL_FRect*>(obj, "collisionBox");
+				SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
 				collisionBox->y = obj->posY; //Update collision box
 				setComponent(obj, "collisionBox", collisionBox);
 			}
 			//obj->collisionBox->y = obj->posY;
 		}
 		if (hasComponent(obj, "gravity")) {
-			float gravity = getComponent<float>(obj, "gravity");
+			float gravity = obj->getComponent<float>("gravity");
 			if (gravity != 0) {
 				obj->posY += (gravity * 10 * deltaTime);
 				if (hasComponent(obj, "targetPosY")) {
-					float targetPosY = getComponent<float>(obj, "targetPosY");
+					float targetPosY = obj->getComponent<float>("targetPosY");
 					targetPosY += gravity * 10 * deltaTime;  //We update the target position to account for gravity
 					setComponent(obj, "targetPosY", targetPosY);
 				}
 				if (hasComponent(obj, "collisionBox")) {
-					SDL_FRect* collisionBox = getComponent<SDL_FRect*>(obj, "collisionBox");
+					SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
 					collisionBox->y = obj->posY;
 					setComponent(obj, "collisionBox", collisionBox);
 				}
