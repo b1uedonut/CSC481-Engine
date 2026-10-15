@@ -22,12 +22,14 @@ int objectCount = 0;
  //float speed, float jumpSpeed, float gravity, Sprite* sRend removed params for obj restructure
 Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable) {
 	//speed, jumpSpeed, gravity, sRend removed params
-	Object* newObject = createObject(name, objectCount, width, height, posX, posY); //Create a new object
+	Object* newObject = new Object(name, objectCount, width, height, posX, posY); //Create a new object
 	if (!newObject) {
 		return NULL;
 	}
 	if (isMovable) {
 		moveable.push_front(newObject); //If the object is able to be moved, put it in the movable list
+		setComponent(newObject, "targetPosX", posX);
+		setComponent(newObject, "targetPosY", posY);
 	}
 	else {
 		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
@@ -76,7 +78,7 @@ void destroyObjects() {
 			o->objComponents.erase("sprite");
 			//destroySprite(o->sRend);
 		}
-		destroyObject(o);
+		//destroyObject(o);
 	}
 	objects.clear();
 }

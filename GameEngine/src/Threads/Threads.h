@@ -34,7 +34,7 @@ public:
 
     void handlePhysicsThread(Object* obj, float forceX, float forceY, float magnitutde); //Runs apply Physics using the inputted parameters
 
-    void movingObjectThread(Object* movingObj, int minX, int maxX); //Handles a moving object
+    void movingObjectThread(Object* movingObj, int minX, int maxX, bool isXorY); //Handles a moving object
 
 };
 
@@ -42,7 +42,7 @@ static std::list<Thread*> threadPool; //A list of all out threads (Essentially t
 static std::mutex globalMutex; //A global mutex lock so we don't have issues with the lock getting deleted between functions
 static std::condition_variable cv;
 
-void runMovingObject(Object* movingObj, int minX, int maxX); //Creates a thread to handle moving objects
+void runMovingObject(Object* movingObj, int minX, int maxX, bool isXorY); //Creates a thread to handle moving objects
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde); //Creates a thread to handle physics
 void runServer(); //Runs a new server
 void runClient(Object* player); //Runs a new client using the player object

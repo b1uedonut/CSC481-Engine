@@ -60,7 +60,7 @@ void Thread::setIsLeft(bool isMovingLeft) {
 }
 
 //Handles the moving object
-void Thread::movingObjectThread(Object* movingObj, int minX, int maxX) {
+void Thread::movingObjectThread(Object* movingObj, int minX, int maxX, bool isXorY) {
     if (running) {
         if (movingObj->posX >= minX && getIsLeft()) {
             applyPhysics(movingObj, -1, 0, 25);
@@ -92,14 +92,14 @@ void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde)
 }
 
 //Wrapper function for moving object
-void wrapperRunMovingObject(Thread* newThread, Object* movingObj, int minX, int maxX) {
-    newThread->movingObjectThread(movingObj, minX, maxX);
+void wrapperRunMovingObject(Thread* newThread, Object* movingObj, int minX, int maxX, bool isXorY) {
+    newThread->movingObjectThread(movingObj, minX, maxX, isXorY);
 }
 
 //Creates a new thread to run a moving object
-void runMovingObject(Object* movingObj, int minX, int maxX) {
+void runMovingObject(Object* movingObj, int minX, int maxX, bool isXorY) {
     Thread* newThread = getNewThread();
-    std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX);
+    std::thread thread(wrapperRunMovingObject, newThread, movingObj, minX, maxX, isXorY);
     thread.detach();
 }
 

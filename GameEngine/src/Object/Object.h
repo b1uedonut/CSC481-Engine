@@ -9,7 +9,10 @@
 
 using Component = std::variant<int, float, Sprite*, SDL_FRect*>;
 
-typedef struct {
+
+class Object {
+public:
+
 	const char* name;
 	int objectId;
 	int width;
@@ -17,14 +20,28 @@ typedef struct {
 	float posX;
 	float posY;
 	std::map<std::string, Component> objComponents;
-	//float targetPosX;
-	//float targetPosY;
-	//float speed;
-	//float jumpSpeed;
-	//Sprite* sRend;
-	//SDL_FRect* collisionBox;
-	//float gravity;
-} Object;
+
+	Object(const char* name, int objectID, int width, int height, float posX, float posY);
+	//void destroyObject();
+};
+
+//
+//typedef struct {
+//	const char* name;
+//	int objectId;
+//	int width;
+//	int height;
+//	float posX;
+//	float posY;
+//	std::map<std::string, Component> objComponents;
+//	//float targetPosX;
+//	//float targetPosY;
+//	//float speed;
+//	//float jumpSpeed;
+//	//Sprite* sRend;
+//	//SDL_FRect* collisionBox;
+//	//float gravity;
+//} Object;
 
 
 void destroyObject(Object* obj);

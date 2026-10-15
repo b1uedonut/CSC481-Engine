@@ -2,13 +2,13 @@
 #include <cstdlib>
 
 
-void destroyObject(Object* obj) {
-	obj->objComponents.clear();
-	free(obj);
-}
+//void Object::destroyObject() {
+//	objComponents.clear();
+//	;
+//}
 
 
-Object* createObject(const char* name, int objectID, int width, int height, float posX, float posY) {
+Object::Object(const char* name, int objectID, int width, int height, float posX, float posY) {
 	Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
 	if (newObject) {
 		newObject->name = name;
@@ -25,7 +25,6 @@ Object* createObject(const char* name, int objectID, int width, int height, floa
 		//newObject->gravity = gravity;
 		//newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
 	}
-	return newObject;
 }
 
 
