@@ -28,5 +28,6 @@ void setPlayer(const char* name, int width, int height, float posX, float posY, 
 Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable); // Create objects and assign them to their lists
 std::list<std::list<Object*>> checkCollisions(); // Checks list of moved objects against objects and returns collisions in the format [Collider, Collidee]
 void updateObjects(float deltaTime); //Updates all objects
+void moveObjects(float distanceMoved, float deltaTime); //Moves all objects in the X direction by the inputed distanceMoved * deltaTime
 void destroyObjects(); //Destroys all objects
 void drawSprites(SDL_Renderer* renderer); //Draws all sprites

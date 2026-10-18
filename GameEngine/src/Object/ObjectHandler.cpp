@@ -73,6 +73,17 @@ void updateObjects(float deltaTime) {
 	}
 }
 
+void moveObjects(float distanceMoved, float deltaTime) {
+	for (Object* o : objects) {
+		o->posX -= (distanceMoved * deltaTime);
+		
+		if (hasComponent(o, "targetPosX")) {
+			float targetPosX = o->getComponent<float>("targetPosX") - (distanceMoved * deltaTime);
+			setComponent(o, "targetPosX", targetPosX);
+		}
+	}
+}
+
 void destroyObjects() {
 	for (Object* o : objects) {
 		if (hasComponent(o, "sprite")) {

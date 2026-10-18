@@ -4,8 +4,13 @@
 
 static bool running = true; //Controls if the game is running
 
-void start(Sprite* playerSprite); //For the general starting behavior needed for the game engine
+static SDL_Window* window;
+
+const int WINDOW_WIDTH = 1920;  /*  Width of the game window to be created*/
+const int WINDOW_HEIGHT = 1080; /*  Height of the game window to be created*/
+
+SDL_Renderer* start(); //For the general starting behavior needed for the game engine
 
 void update(); //For the general update behavior needed for the game engine
 
-void end(); //For the general end behavior needed for the game engine
+void end(SDL_Renderer* renderer); //For the general end behavior needed for the game engine

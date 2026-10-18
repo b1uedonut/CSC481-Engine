@@ -1,18 +1,37 @@
 #include "EngineController.h"
 
-void start(Sprite* playerSprite) {
+SDL_Renderer* start() {
 	running = true;
 	startThreads();
 
-	setPlayer("sprite", 64, 64, 100, 300, 250, 500, 0, playerSprite, true);
+    // Initialize the SDL library
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        SDL_Log("Couldn't initialize SDL: %s", SDL_GetError());
+        return NULL;
+    }
+
+    // Create window and renderer
+    window = nullptr;
+    SDL_Renderer* renderer = nullptr;
+
+    // Initialize the window and renderer using SDL method
+    if (!SDL_CreateWindowAndRenderer("Feeling Loopy", WINDOW_WIDTH, WINDOW_HEIGHT, 0, &window, &renderer)) {
+        SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
+        SDL_Quit();
+        return NULL;
+    }
+
+    return renderer;
 }
 
 void update() {
 
 }
 
-void end() {
+void end(SDL_Renderer* renderer) {
 	running = false;
 	endThreads();
 	destroyObjects();
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
 }
