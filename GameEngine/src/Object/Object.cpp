@@ -82,11 +82,16 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 					setComponent(obj, "collisionBox", collisionBox);
 				}
 			}
-			//if (obj->gravity != 0) { //If the object has gravity, apply gravity
-			//	obj->posY += (obj->gravity * 10 * deltaTime);
-			//	obj->targetPosY += (obj->gravity * 10 * deltaTime); //We update the target position to account for gravity
-			//	obj->collisionBox->y = obj->posY;
-			//}
+			if (hasComponent(obj, "gravity")) { //If the object has gravity, apply gravity
+				float gravity = obj->getComponent<float>("gravity");
+				obj->posY += (gravity * 10 * deltaTime);
+				setComponent(obj, "targetPosY", obj->getComponent<float>("targetPosY") + (gravity * 10 * deltaTime));  //We update the target position to account for gravity
+				if (hasComponent(obj, "collisionBox")) {
+					SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
+					collisionBox->y = obj->posY;
+					setComponent(obj, "collisionBox", collisionBox);
+				}
+			}
 		}
 	}
 	

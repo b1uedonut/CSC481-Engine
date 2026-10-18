@@ -73,6 +73,23 @@ void updateObjects(float deltaTime) {
 	}
 }
 
+void setSpawnPoint(Object* player, float posX, float posY) {
+	setComponent(player, "spawnPointX", posX);
+	setComponent(player, "spawnPointY", posY);
+}
+
+void killPlayer(Object* player) {
+	if (hasComponent(player, "spawnPointX") && hasComponent(player, "spawnPointY")) {
+		player->posX = player->getComponent<float>("spawnPointX");
+		player->posY = player->getComponent<float>("spawnPointY");
+
+		if (hasComponent(player, "targetPosX") && hasComponent(player, "targetPosY")) {
+			setComponent(player, "targetPosX", player->getComponent<float>("spawnPointX"));
+			setComponent(player, "targetPosY", player->getComponent<float>("spawnPointY"));
+		}
+	}
+}
+
 void moveObjects(float distanceMoved, float deltaTime) {
 	for (Object* o : objects) {
 		o->posX -= (distanceMoved * deltaTime);
