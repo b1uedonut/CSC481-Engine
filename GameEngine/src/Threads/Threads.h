@@ -36,7 +36,7 @@ public:
 
     void movingObjectThread(Object* movingObj, int minX, int maxX, bool isXorY); //Handles a moving object
 
-    void dedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId);
+    //void dedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId);
 
 };
 
