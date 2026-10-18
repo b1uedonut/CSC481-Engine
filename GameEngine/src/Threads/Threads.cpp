@@ -142,7 +142,7 @@ void startThreads()
 
     Thread* thread3 = (Thread*)malloc(sizeof(Thread));
     thread3->setThread(1, &globalMutex, &cv);
-    threadPool.push_front(thread3);
+    threadPool.push_front(thread3); 
 
     Thread* thread4 = (Thread*)malloc(sizeof(Thread));
     thread4->setThread(1, &globalMutex, &cv);
@@ -168,4 +168,102 @@ void endThreads() {
     for (Thread* t : threadPool) {
         destroyThread(t);
     }
+}
+
+void Thread::dedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId) {
+    //Create a req-rep socket for communication between server and client on given context
+    zmq::socket_t worker_socket(*context, zmq::socket_type::rep);
+    // Bind the socket to assigned endpoint for this client
+    worker_socket.bind(inprocEndpoint);
+    worker_socket.set(zmq::sockopt::rcvtimeo, 200); // 200ms recv timeout
+
+    while (isRunning.load()) {
+        // Recieve the message from the client in the socket
+        zmq::message_t request;
+        auto result = worker_socket.recv(request, zmq::recv_flags::none);
+
+        if (!result) continue; // Timeout: loop back and re-check isRunning
+
+        //string of request from client
+        std::string request_str(static_cast<char*>(request.data()), request.size());
+        // Strip trailing ';' if present, as we only need to delimit one entity unlike client. This allows us to delimit with a comma for all fields like client delimiting for entities
+        if (!request_str.empty() && request_str.back() == ';') {
+            request_str.pop_back();
+        }
+
+        //create string stream for the client request string
+        std::stringstream ss(request_str);
+        //std::stringstream ss(request_str);
+        std::string idToken, xToken, yToken;
+
+        //read in entity string up to next comma (no comma at end for y in actuality) and store in variable
+        if (std::getline(ss, idToken, ',') &&
+            std::getline(ss, xToken, ',') &&
+            std::getline(ss, yToken)) {
+
+            int retrievedId = std::stoi(idToken);
+            float retrievedX = std::stof(xToken);
+            float retrievedY = std::stof(yToken);
+
+            {
+                std::lock_guard<std::mutex> lock(serverPositionsMutex);
+                //look for sent player
+                bool playerFound = false;
+                //if id is not -1 that signals new player
+                if (retrievedId != -1) {
+                    //look through players and update positions
+                    for (Player* existingPlayer : currentPositions) {
+                        if (existingPlayer->objectId == retrievedId) {
+                            existingPlayer->posX = retrievedX;
+                            existingPlayer->posY = retrievedY;
+                            playerFound = true;
+                            break;
+                        }
+                    }
+                }
+                //if player not found, create new player and assign server id
+                if (!playerFound) {
+                    Player* newPlayer = new Player();
+                    newPlayer->objectId = nextId++;
+                    newPlayer->posX = retrievedX;
+                    newPlayer->posY = retrievedY;
+                    currentPositions.push_front(newPlayer);
+                }
+            }
+            
+        }
+
+        // Build game state payload
+        std::string reply_str = "";
+        {
+            std::lock_guard<std::mutex> lock(serverPositionsMutex);
+            for (const auto& pos : currentPositions) {
+                reply_str += std::to_string(pos->objectId) + "," +
+                    std::to_string(pos->posX) + "," +
+                    std::to_string(pos->posY) + ";";
+            }
+        }
+
+        zmq::message_t reply(reply_str.size());
+        std::memcpy(reply.data(), reply_str.data(), reply_str.size());
+        //send string of all player ids and positions
+        worker_socket.send(reply, zmq::send_flags::none);
+    }
+
+    worker_socket.close();
+
+    // Release thread back to threadPool when execution finishes
+    this->setBusy(false);
+}
+
+// Wrapper matching wrapperHandlePhysics / wrapperRunMovingObject style
+void wrapperDedicatedClient(Thread* newThread, zmq::context_t* context, std::string inprocEndpoint, int clientId) {
+    newThread->dedicatedClientThread(context, inprocEndpoint, clientId);
+}
+
+// Global dispatcher fetching an idle thread from threadPool
+void runDedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId) {
+    Thread* newThread = getNewThread(); // Fetches idle Thread object from threadPool
+    std::thread thread(wrapperDedicatedClient, newThread, context, inprocEndpoint, clientId);
+    thread.detach();
 }

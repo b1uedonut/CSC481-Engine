@@ -9,8 +9,8 @@
 #include "../Timeline/Timeline.h"
 #include "../Physics/Physics.h"
 #include "../EngineController/EngineController.h"
-
 #include "../Object/ObjectHandler.h"
+#include <zmq.hpp>
 
 class Thread
 {
@@ -36,12 +36,15 @@ public:
 
     void movingObjectThread(Object* movingObj, int minX, int maxX, bool isXorY); //Handles a moving object
 
+    void dedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId);
+
 };
 
 static std::list<Thread*> threadPool; //A list of all out threads (Essentially the Thread Pool)
 static std::mutex globalMutex; //A global mutex lock so we don't have issues with the lock getting deleted between functions
 static std::condition_variable cv;
 
+void runDedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId);
 void runMovingObject(Object* movingObj, int minX, int maxX, bool isXorY); //Creates a thread to handle moving objects
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde); //Creates a thread to handle physics
 void runServer(); //Runs a new server
