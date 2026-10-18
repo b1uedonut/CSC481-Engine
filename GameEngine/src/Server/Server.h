@@ -69,4 +69,7 @@ extern std::mutex serverPositionsMutex;
 //method called on server start to run main networking code
 void reply_handler();
 
-void dedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId);
+void dedicatedClientWorker(zmq::context_t* context, std::string inprocEndpoint, int clientId);
+
+void runDedicatedClientThread(std::string tcpEndpoint, int clientId);
+

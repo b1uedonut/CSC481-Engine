@@ -257,7 +257,7 @@ void endThreads() {
 //}
 
 // runs dedicated client/server thread on unique endpoint
-void runDedicatedClientThread(zmq::context_t* context, std::string inprocEndpoint, int clientId) {
-    std::thread asyncThread(dedicatedClientThread, context, inprocEndpoint, clientId);
-    asyncThread.detach();
-}
+//void runDedicatedClientThread(std::string inprocEndpoint, int clientId) {
+//    std::thread asyncThread(dedicatedClientWorker, inprocEndpoint, clientId);
+//    asyncThread.detach();
+//}
