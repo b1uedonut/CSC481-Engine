@@ -2,10 +2,13 @@
 #include <cstdlib>
 
 
-//void Object::destroyObject() {
-//	objComponents.clear();
-//	;
-//}
+void destroyObject(Object* obj) {
+	if (hasComponent(obj, "sprite")) {
+		destroySprite(obj->getComponent<Sprite*>("sprite"));
+	}
+	obj->objComponents.clear();
+	delete obj;
+}
 
 
 Object::Object(const char* name, int objectID, int width, int height, float posX, float posY) {

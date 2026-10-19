@@ -8,6 +8,10 @@
 #include <format>
 #include <cstring>
 #include <mutex>
+#include <unordered_set>
+#include <algorithm>
+#include <sstream>
+#include <string>
 #include <list>
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"

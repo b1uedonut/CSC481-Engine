@@ -59,8 +59,8 @@ void destroySprite(Sprite* sprite) {
         if (sprite->texture) {
             SDL_DestroyTexture(sprite->texture);
             sprite->texture = nullptr;
+            //free(sprite);
         }
-        free(sprite);
     }
 }
 

@@ -1,6 +1,11 @@
 #include "EngineController.h"
 
-SDL_Renderer* start() {
+SDL_Renderer* start(int argc, char* argv[1]) {
+
+    if (argc > 1 && std::string(argv[1]) == "server") { //Run in command line with the server parameter on the first game engine call. 
+        reply_handler();
+    }
+
 	running = true;
 	startThreads();
 

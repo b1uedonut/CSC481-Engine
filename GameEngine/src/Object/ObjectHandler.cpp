@@ -1,7 +1,7 @@
 #include "ObjectHandler.h"
 #include "../Client/Client.h"
 
-std::forward_list<Object*> objects;
+std::list<Object*> objects;
 std::forward_list<Object*> moveable;
 std::forward_list<Object*> statics;
 std::forward_list<Object*> moved;

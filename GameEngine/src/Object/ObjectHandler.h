@@ -5,7 +5,7 @@
 #include <list>
 #include "Object.h"
 
-extern std::forward_list<Object*> objects; // List of objects
+extern std::list<Object*> objects; // List of objects
 extern std::forward_list<Object*> moveable; // List of moveable objects
 extern std::forward_list<Object*> statics; // List of static objects
 extern std::forward_list<Object*> moved; // List of objects that have moved in game
