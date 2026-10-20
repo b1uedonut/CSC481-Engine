@@ -113,7 +113,7 @@ void request_client(Object* object) {
                         int playerHeight = mainPlayer->height;
 
                         Object * newPlayer = createObjects(playerName, playerWidth, playerHeight,
-                            retrievedX, retrievedY, true);
+                            retrievedX, retrievedY, true, true);
                         //setComponent(newPlayer, "speed", playerSpeed);
                         //setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
                         //setComponent(newPlayer, "gravity", playerGravity);
@@ -131,13 +131,13 @@ void request_client(Object* object) {
                         int platformWidth = mainPlatform->width;
                         int platformHeight = mainPlatform->height;
                         Object* newPlatform = createObjects(platformName, platformWidth, platformHeight,
-                            retrievedX, retrievedY, true);
+                            retrievedX, retrievedY, true, true);
                         //setComponent(newPlayer, "speed", playerSpeed);
                         //setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
                         //setComponent(newPlayer, "gravity", playerGravity);
                         Sprite* sprite = platformSprite;
                         setComponent(newPlatform, "sprite", sprite);
-                      
+                        setComponent(newPlatform, "collisionBox", new SDL_FRect(retrievedX, retrievedY, platformWidth, platformHeight));
 
                         newPlatform->objectId = retrievedId;
                         knownObjectIds.push_back(retrievedId);

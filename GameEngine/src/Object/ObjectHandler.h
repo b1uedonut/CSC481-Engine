@@ -48,7 +48,7 @@ Object* getPlatform();
 void setPlatformSprite(Sprite* mainPlatform);
 Sprite* getPlatformSprite();
 
-Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable); // Create objects and assign them to their lists
+Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable, bool dynamicPlatform); // Create objects and assign them to their lists
 std::list<std::list<Object*>> checkCollisions(); // Checks list of moved objects against objects and returns collisions in the format [Collider, Collidee]
 void updateObjects(float deltaTime); //Updates all objects
 void moveObjects(float distanceMoved, float deltaTime); //Moves all objects in the X direction by the inputed distanceMoved * deltaTime

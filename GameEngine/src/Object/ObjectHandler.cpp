@@ -23,7 +23,7 @@ Object* platform = nullptr;
 Sprite* platformSprite = nullptr;
 
  //float speed, float jumpSpeed, float gravity, Sprite* sRend removed params for obj restructure
-Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable) {
+Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable, bool dynamicPlatform) {
 	//speed, jumpSpeed, gravity, sRend removed params
 	Object* newObject = new Object(name, objectCount, width, height, posX, posY); //Create a new object
 	if (!newObject) {
@@ -37,10 +37,15 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 	else {
 		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
 	}
-
-	setComponent(newObject, "collisionBox", new SDL_FRect(posX, posY, width, height));
+	if (!dynamicPlatform) {
+		setComponent(newObject, "collisionBox", new SDL_FRect(posX, posY, width, height));
+	}
 
 	newObject->objectId = -1;
+
+	if (dynamicPlatform) {
+		setComponent(newObject, "isDynamic", true);
+	}
 
 	objects.push_front(newObject); //Put the object in the objects list
 	objectCount++;
