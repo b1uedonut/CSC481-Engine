@@ -7,7 +7,7 @@
 
 //this class is to be purely virtual, as stated in slides
 
-using Component = std::variant<int, float, Sprite*, SDL_FRect*>;
+using Component = std::variant<int, float, bool, Sprite*, SDL_FRect*>;
 
 
 class Object {
@@ -58,6 +58,8 @@ Object* createObject(const char* name, int objectId, int width, int height, floa
 void changeTargetPosition(Object* obj, float newPosX, float newPosY);
 
 void updateObject(Object* obj, float deltaTime);
+
+void updateServerObject(Object* obj);
 
 void setComponent(Object* obj, const std::string& key, Component value);
 

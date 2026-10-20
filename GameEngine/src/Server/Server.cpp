@@ -1,15 +1,16 @@
 #include "Server.h"
 
-#define THREADS 1
-
 int nextId = 0;
-std::list<Player*> currentPositions;
+int nextPlatform = -2;
+bool toRight = true;
+int totalMoves = 0;
+std::list<ServerObject*> currentPositions;
 std::atomic<bool> isRunning{ true };
 std::mutex serverPositionsMutex;
 std::atomic<int> clientCounter{ 0 };
 
-void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
-    zmq::context_t worker_context(1);
+void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
+    zmq::context_t worker_context(THREADS);
     zmq::socket_t worker_socket(worker_context, zmq::socket_type::rep);
 
     worker_socket.bind(tcpEndpoint);
@@ -20,11 +21,12 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
 
     {
         std::lock_guard<std::mutex> lock(serverPositionsMutex);
-        Player* preRegisteredPlayer = new Player();
-        preRegisteredPlayer->objectId = assignedPlayerId;
-        preRegisteredPlayer->posX = 0.0f;
-        preRegisteredPlayer->posY = 0.0f;
-        currentPositions.push_front(preRegisteredPlayer);
+        ServerObject* preRegisteredObject = new ServerObject();
+        preRegisteredObject->objectId = assignedObjectId;
+        preRegisteredObject->posX = 0.0f;
+        preRegisteredObject->posY = 0.0f;
+        preRegisteredObject->type = PLAYER;
+        currentPositions.push_front(preRegisteredObject);
     }
 
     while (isRunning.load()) {
@@ -47,21 +49,24 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
         }
 
         std::stringstream ss(request_str);
-        std::string idToken, xToken, yToken;
+        std::string idToken, xToken, yToken, typeToken;
 
         if (std::getline(ss, idToken, ',') &&
             std::getline(ss, xToken, ',') &&
-            std::getline(ss, yToken)) {
+            std::getline(ss, yToken, ',') &&
+            std::getline(ss, typeToken)) {
 
             float retrievedX = std::stof(xToken);
             float retrievedY = std::stof(yToken);
+            int retrievedType = std::stof(typeToken);
 
             {
                 std::lock_guard<std::mutex> lock(serverPositionsMutex);
-                for (Player* existingPlayer : currentPositions) {
-                    if (existingPlayer->objectId == assignedPlayerId) {
+                for (ServerObject* existingPlayer : currentPositions) {
+                    if (existingPlayer->objectId == assignedObjectId) {
                         existingPlayer->posX = retrievedX;
                         existingPlayer->posY = retrievedY;
+                        existingPlayer->type = retrievedType;
                         break;
                     }
                 }
@@ -74,7 +79,8 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
             for (const auto& pos : currentPositions) {
                 reply_str += std::to_string(pos->objectId) + "," +
                     std::to_string(pos->posX) + "," +
-                    std::to_string(pos->posY) + ";";
+                    std::to_string(pos->posY) + "," +
+                    std::to_string(pos->type) + ";";
             }
         }
 
@@ -85,8 +91,8 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
 
     {
         std::lock_guard<std::mutex> lock(serverPositionsMutex);
-        currentPositions.remove_if([assignedPlayerId](Player* p) {
-            if (p->objectId == assignedPlayerId) {
+        currentPositions.remove_if([assignedObjectId](ServerObject* p) {
+            if (p->objectId == assignedObjectId) {
                 delete p;
                 return true;
             }
@@ -99,14 +105,54 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedPlayerId) {
 }
 
 void reply_handler() {
-    zmq::context_t context(1);
+    zmq::context_t context(THREADS);
     zmq::socket_t main_listener(context, zmq::socket_type::rep);
     main_listener.bind("tcp://*:5555");
     main_listener.set(zmq::sockopt::rcvtimeo, 100);
 
     int basePort = 5556;
 
+    using clock = std::chrono::steady_clock;
+    auto lastTime = clock::now();
+    const std::chrono::microseconds targetFrameDuration(16666); // ~60 Hz (16.66ms)
+    
+    for (Object* obj : objects) {
+        ServerObject* dynamicPlatform = new ServerObject();
+        dynamicPlatform->objectId = nextPlatform--;
+        dynamicPlatform->posX = obj->posX;
+        dynamicPlatform->posY = obj->posY;
+        dynamicPlatform->type = PLATFORM;
+        currentPositions.push_front(dynamicPlatform);
+    }
+    
     while (isRunning.load()) {
+        auto now = clock::now();
+        float deltaTime = std::chrono::duration<float>(now - lastTime).count();
+        lastTime = now;
+        {
+            std::lock_guard<std::mutex> lock(serverPositionsMutex);
+            for (ServerObject* serverObj : currentPositions) {
+                if (serverObj->type == PLATFORM) {
+                    if (toRight) {
+                        applyServerPhysics(serverObj, 1, 0, 3);
+                    }
+                    else {
+                        applyServerPhysics(serverObj, -1, 0, 3);
+                    }
+                    totalMoves++;
+                    if (totalMoves >= 500) {
+                        totalMoves = 0;
+                        if (toRight) {
+                            toRight = false;
+                        }
+                        else {
+                            toRight = true;
+                        }
+                    }
+                }
+            }
+        }
+
         zmq::message_t request;
         auto result = main_listener.recv(request, zmq::recv_flags::none);
 
@@ -126,6 +172,10 @@ void reply_handler() {
                 main_listener.send(reply, zmq::send_flags::none);
             }
         }
+        auto frameTime = clock::now() - now;
+        if (frameTime < targetFrameDuration) {
+            std::this_thread::sleep_for(targetFrameDuration - frameTime);
+        }
     }
 
     main_listener.close();
@@ -137,4 +187,39 @@ void runDedicatedClientThread(std::string tcpEndpoint, int clientId) {
         dedicatedClientWorker(tcpEndpoint, clientId);
         });
     asyncThread.detach();
+}
+
+//Applys a force to an inputted object
+void applyServerPhysics(ServerObject* obj, float forceX, float forceY, float magnitute) {
+    float PosX = forceX * magnitute;
+    float PosY = forceY * magnitute;
+
+    //if (hasComponent(obj, "targetPosX")) {
+    //	PosX += obj->getComponent<float>("targetPosX") - obj->posX;
+    //	//PosX += (obj->targetPosX - obj->posX);
+    //}
+    //if (hasComponent(obj, "targetPosY")) {
+    //	PosY += obj->getComponent<float>("targetPosY") - obj->posY;//Add the direction of the force to the direction of the target position
+    //	//PosY += (obj->targetPosY - obj->posY);
+    //}
+
+    float mag = sqrtf((powf(PosX, 2) + powf(PosY, 2)));
+    if (mag != 0) {
+        PosX /= mag;
+        PosY /= mag; //Get the unit vector of the addition
+    }
+    else {
+        PosX = 0;
+        PosY = 0;
+    }
+
+    PosX *= magnitute;
+    PosY *= magnitute; //Multiply by the magnitude
+
+    PosX += obj->posX; //The new X position we want to go to
+    PosY += obj->posY; //The new Y position we want to go to
+
+    obj->posX = PosX;
+    obj->posY = PosY;
+
 }

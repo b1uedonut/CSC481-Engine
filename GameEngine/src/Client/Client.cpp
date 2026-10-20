@@ -2,7 +2,7 @@
 
 std::mutex objectsListLock;
 
-void request_client(Object* player) {
+void request_client(Object* object) {
     std::list<int> knownObjectIds;
     std::list<int> retrievedIds;
 
@@ -28,19 +28,19 @@ void request_client(Object* player) {
     std::getline(handshake_ss, dedicatedEndpoint, ',');
     std::getline(handshake_ss, assignedIdStr);
 
-    player->objectId = std::stoi(assignedIdStr);
+    object->objectId = std::stoi(assignedIdStr);
 
     client_socket.disconnect("tcp://localhost:5555");
     client_socket.set(zmq::sockopt::rcvtimeo, 500);
     client_socket.connect(dedicatedEndpoint);
 
-    int localPlayerId = player->objectId;
+    int localObjectId = object->objectId;
 
     while (isRunning.load()) {
-        float xCoord = player->posX;
-        float yCoord = player->posY;
+        float xCoord = object->posX;
+        float yCoord = object->posY;
 
-        std::string toServer = std::format("{},{},{};", localPlayerId, xCoord, yCoord);
+        std::string toServer = std::format("{},{},{},{};", localObjectId, xCoord, yCoord, PLAYER);
         zmq::message_t request(toServer.size());
         std::memcpy(request.data(), toServer.data(), toServer.size());
 
@@ -63,32 +63,34 @@ void request_client(Object* player) {
         std::string entity_str;
 
         retrievedIds.clear();
-        std::vector<std::tuple<int, float, float>> parsedFrameEntities;
+        std::vector<std::tuple<int, float, float, int>> parsedFrameEntities;
 
         while (std::getline(ss, entity_str, ';')) {
             if (entity_str.empty()) continue;
 
             std::stringstream entity_ss(entity_str);
-            std::string idToken, xToken, yToken;
+            std::string idToken, xToken, yToken, typeToken;
 
             if (std::getline(entity_ss, idToken, ',') &&
                 std::getline(entity_ss, xToken, ',') &&
-                std::getline(entity_ss, yToken)) {
+                std::getline(entity_ss, yToken, ',') &&
+                std::getline(entity_ss, typeToken)) {
 
                 int retrievedId = std::stoi(idToken);
                 float retrievedX = std::stof(xToken);
                 float retrievedY = std::stof(yToken);
+                int retrievedType = std::stof(typeToken);
 
                 retrievedIds.push_back(retrievedId);
-                parsedFrameEntities.push_back({ retrievedId, retrievedX, retrievedY });
+                parsedFrameEntities.push_back({ retrievedId, retrievedX, retrievedY, retrievedType});
             }
         }
 
         {
             std::unique_lock<std::mutex> lock(objectsListLock);
 
-            for (const auto& [retrievedId, retrievedX, retrievedY] : parsedFrameEntities) {
-                if (retrievedId == localPlayerId) {
+            for (const auto& [retrievedId, retrievedX, retrievedY, retrievedType] : parsedFrameEntities) {
+                if (retrievedId == localObjectId) {
                     continue;
                 }
 
@@ -98,20 +100,49 @@ void request_client(Object* player) {
                         existingPlayer->posX = retrievedX;
                         existingPlayer->posY = retrievedY;
                         playerFound = true;
+                        updateServerObject(existingPlayer);
                         break;
                     }
                 }
 
                 if (!playerFound) {
-                    Object* newPlayer = createObjects(playerName, playerWidth, playerHeight,
-                        retrievedX, retrievedY, playerIsMovable);
-                    //setComponent(newPlayer, "speed", playerSpeed);
-                    //setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
-                    //setComponent(newPlayer, "gravity", playerGravity);
-                    setComponent(newPlayer, "sprite", playerSprite);
+                    if (retrievedType == PLAYER) {
+                        Object* mainPlayer = getPlayer();
+                        const char* playerName = mainPlayer->name;
+                        int playerWidth = mainPlayer->width;
+                        int playerHeight = mainPlayer->height;
 
-                    newPlayer->objectId = retrievedId;
-                    knownObjectIds.push_back(retrievedId);
+                        Object * newPlayer = createObjects(playerName, playerWidth, playerHeight,
+                            retrievedX, retrievedY, true);
+                        //setComponent(newPlayer, "speed", playerSpeed);
+                        //setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
+                        //setComponent(newPlayer, "gravity", playerGravity);
+                        if (hasComponent(mainPlayer, "sprite")) {
+                            Sprite* playerSprite = mainPlayer->getComponent<Sprite*>("sprite");
+                            setComponent(newPlayer, "sprite", playerSprite);
+                        }
+
+                        newPlayer->objectId = retrievedId;
+                        knownObjectIds.push_back(retrievedId);
+                    }
+                    else {
+                        Object* mainPlatform = getPlatform();
+                        const char* platformName = mainPlatform->name;
+                        int platformWidth = mainPlatform->width;
+                        int platformHeight = mainPlatform->height;
+                        Object* newPlatform = createObjects(platformName, platformWidth, platformHeight,
+                            retrievedX, retrievedY, true);
+                        //setComponent(newPlayer, "speed", playerSpeed);
+                        //setComponent(newPlayer, "jumpSpeed", playerJumpspeed);
+                        //setComponent(newPlayer, "gravity", playerGravity);
+                        Sprite* sprite = platformSprite;
+                        setComponent(newPlatform, "sprite", sprite);
+                      
+
+                        newPlatform->objectId = retrievedId;
+                        knownObjectIds.push_back(retrievedId);
+                    }
+                   
                 }
                 else {
                     bool alreadyTracked = (std::find(knownObjectIds.begin(), knownObjectIds.end(), retrievedId) != knownObjectIds.end());
@@ -125,7 +156,7 @@ void request_client(Object* player) {
             std::vector<int> idsToRemove;
 
             for (int kId : knownObjectIds) {
-                if (retrievedSet.find(kId) == retrievedSet.end() && kId != localPlayerId) {
+                if (retrievedSet.find(kId) == retrievedSet.end() && kId != localObjectId) {
                     idsToRemove.push_back(kId);
                 }
             }

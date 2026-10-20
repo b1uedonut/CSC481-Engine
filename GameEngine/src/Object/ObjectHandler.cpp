@@ -18,6 +18,9 @@ Sprite* playerSprite = nullptr;
 bool playerIsMovable = false;
 
 int objectCount = 0;
+Object* player = nullptr;
+Object* platform = nullptr;
+Sprite* platformSprite = nullptr;
 
  //float speed, float jumpSpeed, float gravity, Sprite* sRend removed params for obj restructure
 Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable) {
@@ -111,6 +114,8 @@ void destroyObjects() {
 		//destroyObject(o);
 	}
 	objects.clear();
+	player = nullptr;
+	platform = nullptr;
 }
 
 void drawSprites(SDL_Renderer* renderer) {
@@ -122,15 +127,26 @@ void drawSprites(SDL_Renderer* renderer) {
 	}
 }
 
-void setPlayer(const char* name, int width, int height, float posX, float posY, float speed, float jumpspeed, float gravity, Sprite* sprite, bool isMovable) {
-	playerName = name;
-	playerWidth = width;
-	playerHeight = height;
-	playerPosX = posX;
-	playerPosY = posY;
-	playerSpeed = speed;
-	playerJumpspeed = jumpspeed;
-	playerGravity = gravity;
-	playerSprite = sprite;
-	playerIsMovable = isMovable;
+void setPlayer(Object* mainPlayer) {
+	player = mainPlayer;
+}
+
+Object* getPlayer() {
+	return player;
+}
+
+void setPlatform(Object* mainPlatform) {
+	platform = mainPlatform;
+}
+
+Object* getPlatform() {
+	return platform;
+}
+
+void setPlatformSprite(Sprite* mainPlatform) {
+	platformSprite = mainPlatform;
+}
+
+Sprite* getPlatformSprite() {
+	return platformSprite;
 }

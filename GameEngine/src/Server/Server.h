@@ -48,19 +48,26 @@
 #include <sstream>
 #include <condition_variable>
 #include "../Threads/Threads.h"
-constexpr int SERVER_THREADS = 1;
 
-//server side object that stores player id and positions to send to clients on request
+// definition for int parameter to be used in context creation call
+#define THREADS 1
+// definition for int type of object if it is a player
+#define PLAYER 1
+// definition for int type of object if it is a platform
+#define PLATFORM 2
+
+//server side object that stores server objects id and positions to send to clients on request
 typedef struct {
     int objectId;
     float posX;
     float posY;
-} Player;
+    int type;
+} ServerObject;
 
-//next id for a new player to be assigned
+//next id for a new server object to be assigned
 extern int nextId;
-//list of current player objects logged into server
-extern std::list<Player*> currentPositions;
+//list of current ServerObjects objects logged into server
+extern std::list<ServerObject*> currentPositions;
 //bool on whether server is currently running or not
 extern std::atomic<bool> isRunning;
 //mutex handling access to serverPositions list by and client/server thread instances
@@ -73,3 +80,4 @@ void dedicatedClientWorker(zmq::context_t* context, std::string inprocEndpoint, 
 
 void runDedicatedClientThread(std::string tcpEndpoint, int clientId);
 
+void applyServerPhysics(ServerObject* obj, float forceX, float forceY, float magnitute);

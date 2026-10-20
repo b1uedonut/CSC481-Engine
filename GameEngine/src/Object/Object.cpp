@@ -40,6 +40,16 @@ void changeTargetPosition(Object* obj, float newPosX, float newPosY) { //Change 
 	}	
 }
 
+void updateServerObject(Object* obj) { 
+	if (hasComponent(obj, "collisionBox")) {
+		SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
+		collisionBox->x = obj->posX; //Update the collision box to the objects position
+		collisionBox->y = obj->posY; //Update collision box
+		setComponent(obj, "collisionBox", collisionBox);
+	}
+}
+
+
 void updateObject(Object* obj, float deltaTime) { //Move the object towards the target position
 	if (hasComponent(obj, "targetPosX") && hasComponent(obj, "targetPosX")) {
 		float distLeftX = obj->getComponent<float>("targetPosX") - obj->posX;
