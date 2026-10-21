@@ -14,6 +14,7 @@ float playerPosY = 0.0f;
 float playerSpeed = 0.0f;
 float playerJumpspeed = 0.0f;
 float playerGravity = 0.0f;
+
 Sprite* playerSprite = nullptr;
 bool playerIsMovable = false;
 
@@ -85,6 +86,18 @@ void updateObjects(float deltaTime) {
 void setSpawnPoint(Object* player, float posX, float posY) {
 	setComponent(player, "spawnPointX", posX);
 	setComponent(player, "spawnPointY", posY);
+}
+
+void teleportObjects(float offset) {
+	for (Object* o : objects) {
+		o->posX += (offset);
+
+		if (hasComponent(o, "collisionBox")) {
+			SDL_FRect* collisionBox = o->getComponent<SDL_FRect*>("collisionBox");
+			collisionBox->x += (offset);
+			setComponent(o, "collisionBox", collisionBox);
+		}
+	}
 }
 
 void killPlayer(Object* player) {
