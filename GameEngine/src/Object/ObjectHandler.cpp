@@ -118,12 +118,17 @@ void killPlayer(Object* player) {
 
 void moveObjects(float distanceMoved, float deltaTime) {
 	for (Object* o : objects) {
-		o->posX -= (distanceMoved * deltaTime);
+		float offset = (distanceMoved * deltaTime);
+		o->posX -= offset;
 		
 		if (hasComponent(o, "collisionBox")) {
 			SDL_FRect* collisionBox = o->getComponent<SDL_FRect*>("collisionBox");
-			collisionBox->x -= (distanceMoved * deltaTime);
+			collisionBox->x -= offset;
 			setComponent(o, "collisionBox", collisionBox);
+		}
+
+		if (hasComponent(o, "targetPosX")) {
+			setComponent(o, "targetPosX", o->getComponent<float>("targetPosX") - offset);
 		}
 	}
 }
