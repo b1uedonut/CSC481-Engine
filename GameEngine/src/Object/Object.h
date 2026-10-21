@@ -7,6 +7,7 @@
 
 //this class is to be purely virtual, as stated in slides
 
+//component for objComponents map
 using Component = std::variant<int, float, bool, Sprite*, SDL_FRect*, SDL_Color>;
 
 
@@ -19,6 +20,7 @@ public:
 	int height;
 	float posX;
 	float posY;
+	//map of arbitrary components of object
 	std::map<std::string, Component> objComponents;
 
 	Object(const char* name, int objectID, int width, int height, float posX, float posY);
@@ -31,38 +33,18 @@ public:
 	//void destroyObject();
 };
 
-//
-//typedef struct {
-//	const char* name;
-//	int objectId;
-//	int width;
-//	int height;
-//	float posX;
-//	float posY;
-//	std::map<std::string, Component> objComponents;
-//	//float targetPosX;
-//	//float targetPosY;
-//	//float speed;
-//	//float jumpSpeed;
-//	//Sprite* sRend;
-//	//SDL_FRect* collisionBox;
-//	//float gravity;
-//} Object;
+void destroyObject(Object* obj); //destroy given object and free any values needed to be freed
 
+Object* createObject(const char* name, int objectId, int width, int height, float posX, float posY); //create pointer to object given params
 
-void destroyObject(Object* obj);
+void changeTargetPosition(Object* obj, float newPosX, float newPosY); //change target position for object, used for physics
 
-Object* createObject(const char* name, int objectId, int width, int height, float posX, float posY);
-	//float speed, float jumpSpeed, float gravity, Sprite* sRend
+void updateObject(Object* obj, float deltaTime); //update given object with given delta time
 
-void changeTargetPosition(Object* obj, float newPosX, float newPosY);
+void updateServerObject(Object* obj); //update server object, using no delta time or target positions
 
-void updateObject(Object* obj, float deltaTime);
+void setComponent(Object* obj, const std::string& key, Component value); //set given component for object
 
-void updateServerObject(Object* obj);
-
-void setComponent(Object* obj, const std::string& key, Component value);
-
-bool hasComponent(Object* obj, const std::string& key);
+bool hasComponent(Object* obj, const std::string& key); //return bool on whether given component key is stored for the object
 
 

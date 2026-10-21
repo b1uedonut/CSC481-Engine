@@ -142,25 +142,31 @@ void drawSprites(SDL_Renderer* renderer) {
 }
 
 void setPlayer(Object* mainPlayer) {
+	//set player variable to pointer to a player instance to be referenced for future client connections that need a player object 
 	player = mainPlayer;
 }
 
 Object* getPlayer() {
+	//retrieve player variable
 	return player;
 }
 
 void setPlatform(Object* mainPlatform) {
+	//set platform variable to pointer to a platform instance to be referenced for any dynamic platforms instances from the server that need a platform object 
 	platform = mainPlatform;
 }
 
 Object* getPlatform() {
+	//retrieve platform variable
 	return platform;
 }
 
 void setPlatformSprite(Sprite* mainPlatform) {
+	//set pointer to platform sprite to be used for platform creation in client (must be separate from setPlatform as server is initialized before renderer)
 	platformSprite = mainPlatform;
 }
 
 Sprite* getPlatformSprite() {
+	//return pointer to platform sprite
 	return platformSprite;
 }

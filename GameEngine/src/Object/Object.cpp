@@ -12,22 +12,12 @@ void destroyObject(Object* obj) {
 
 
 Object::Object(const char* name, int objectID, int width, int height, float posX, float posY) {
-	//Object* newObject = (Object*)malloc(sizeof(Object)); //Construct a new object
 	this->name = name;
 	this->objectId = objectID;
 	this->width = width;
 	this->height = height;
 	this->posX = posX;
 	this->posY = posY;
-	//if (newObject) {
-		//newObject->targetPosX = posX;
-		//newObject->targetPosY = posY;
-		//newObject->speed = speed;
-		//newObject->jumpSpeed = jumpSpeed;
-		//newObject->sRend = sRend;
-		//newObject->gravity = gravity;
-		//newObject->collisionBox = new SDL_FRect(posX, posY, width, height);
-	//}
 }
 
 
@@ -35,8 +25,6 @@ void changeTargetPosition(Object* obj, float newPosX, float newPosY) { //Change 
 	if (hasComponent(obj, "targetPosX") && hasComponent(obj, "targetPosX")) {
 		setComponent(obj, "targetPosX", newPosX);
 		setComponent(obj, "targetPosY", newPosY);
-		//obj->targetPosX = newPosX;
-		//obj->targetPosY = newPosY;
 	}	
 }
 
@@ -54,31 +42,25 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 	if (hasComponent(obj, "targetPosX") && hasComponent(obj, "targetPosX")) {
 		float distLeftX = obj->getComponent<float>("targetPosX") - obj->posX;
 		float distLeftY = obj->getComponent<float>( "targetPosY") - obj->posY;
-		//float distLeftX = obj->targetPosX - obj->posX;
-		//float distLeftY = obj->targetPosY - obj->posY;
 		if (abs(distLeftX) > 0.05) {
 			if (hasComponent(obj, "speed")) {
 				obj->posX += (obj->getComponent<float>("speed") * (distLeftX / abs(distLeftX)) * deltaTime); //Move the object in the X direction
-				//obj->posX += (obj->speed * (distLeftX / abs(distLeftX)) * deltaTime);
 			}
 			if (hasComponent(obj, "collisionBox")) {
 				SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
 				collisionBox->x = obj->posX; //Update the collision box to the objects position
 				setComponent(obj, "collisionBox", collisionBox);
-				//obj->collisionBox->x = obj->posX; 
 			}
 		}
 		if (abs(distLeftY) > 0.05) {
 			if (hasComponent(obj, "jumpSpeed")) {
 				obj->posY += (obj->getComponent<float>("jumpSpeed") * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
-				//obj->posY += (obj->jumpSpeed * (distLeftY / abs(distLeftY)) * deltaTime); //Move the object in the Y direction
 			}
 			if (hasComponent(obj, "collisionBox")) {
 				SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
 				collisionBox->y = obj->posY; //Update collision box
 				setComponent(obj, "collisionBox", collisionBox);
 			}
-			//obj->collisionBox->y = obj->posY;
 		}
 		if (hasComponent(obj, "gravity")) {
 			float gravity = obj->getComponent<float>("gravity");
@@ -111,9 +93,11 @@ void updateObject(Object* obj, float deltaTime) { //Move the object towards the 
 }
 
 void setComponent(Object* obj, const std::string& key, Component value) {
+	//set the key of the component to the given value
 	obj->objComponents[key] = value;
 }
 
 bool hasComponent(Object* obj, const std::string& key){
+	// return whether the given key was found in the objComponents map or not
 	return obj->objComponents.find(key) != obj->objComponents.end();
 }

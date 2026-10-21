@@ -11,23 +11,6 @@ extern std::forward_list<Object*> moveable; // List of moveable objects
 extern std::forward_list<Object*> statics; // List of static objects
 extern std::forward_list<Object*> moved; // List of objects that have moved in game
 
-////field values for new players to be set to
-//extern const char* playerName;
-//extern int playerWidth;
-//extern int playerHeight;
-//extern float playerPosX;
-//extern float playerPosY;
-//extern bool playerIsMovable;
-//
-////field values for new dynamic platforms to be set to
-//extern const char* platformName;
-//extern int platformWidth;
-//extern int platformHeight;
-//extern float platformPosX;
-//extern float platformPosY;
-//extern bool platformIsMovable;
-
-
 static bool freezePlayer;
 
 // Pointer to this clients player

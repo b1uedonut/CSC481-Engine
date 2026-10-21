@@ -79,8 +79,11 @@ extern std::mutex serverPositionsMutex;
 //method called on server start to run main networking code
 void reply_handler();
 
+//worker method for client server instance given context, endpoint, and id
 void dedicatedClientWorker(zmq::context_t* context, std::string inprocEndpoint, int clientId);
 
+//creates thread for client server instance and calls worker method
 void runDedicatedClientThread(std::string tcpEndpoint, int clientId);
 
+//server-side physics handling movement of dynamic platforms
 void applyServerPhysics(ServerObject* obj, float forceX, float forceY, float magnitute);
