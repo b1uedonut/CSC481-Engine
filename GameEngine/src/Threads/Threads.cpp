@@ -124,8 +124,8 @@ void runServer() {
 }
 
 //Runs the client on a new thread
-void runClient(Object* player) {
-    std::thread clientThread(request_client, player);
+void runClient(Object* player, float* offset) {
+    std::thread clientThread(request_client, player, offset);
     clientThread.detach();
 }
 

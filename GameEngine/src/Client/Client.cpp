@@ -3,7 +3,7 @@
 //mutex lock handling objects list
 std::mutex objectsListLock;
 
-void request_client(Object* object) {
+void request_client(Object* object, float* offset) {
     //lists to track knownObjects and retrieved ids to handle disconnected players 
     std::list<int> knownObjectIds;
     std::list<int> retrievedIds;
@@ -113,7 +113,8 @@ void request_client(Object* object) {
                 bool playerFound = false;
                 for (Object* existingPlayer : objects) {
                     if (existingPlayer->objectId == retrievedId) {
-                        existingPlayer->posX = retrievedX;
+                        printf("offset: %f\n", *offset);
+                        existingPlayer->posX = retrievedX - *offset;
                         existingPlayer->posY = retrievedY;
                         playerFound = true;
                         updateServerObject(existingPlayer);
@@ -126,6 +127,9 @@ void request_client(Object* object) {
                     //if player type, create a new player using the pointer to the selected player as a template
                     if (retrievedType == PLAYER) {
                         Object* mainPlayer = getPlayer();
+                        if (mainPlayer == nullptr) {
+                            break;
+                        }
                         const char* playerName = mainPlayer->name;
                         int playerWidth = mainPlayer->width;
                         int playerHeight = mainPlayer->height;
@@ -143,11 +147,14 @@ void request_client(Object* object) {
                     else {
                         //if platform type, create a new platform using the pointer to the selected platform as a template and the platformSprite
                         Object* mainPlatform = getPlatform();
+                        if (mainPlatform == nullptr) {
+                            break;
+                        }
                         const char* platformName = mainPlatform->name;
                         int platformWidth = mainPlatform->width;
                         int platformHeight = mainPlatform->height;
                         Object* newPlatform = createObjects(platformName, platformWidth, platformHeight,
-                            retrievedX, retrievedY, true, true);
+                            retrievedX - *offset, retrievedY, true, true);
                         Sprite* sprite = getPlatformSprite();
                         setComponent(newPlatform, "sprite", sprite);
                         setComponent(newPlatform, "collisionBox", new SDL_FRect(retrievedX, retrievedY, platformWidth, platformHeight));

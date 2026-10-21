@@ -19,7 +19,6 @@ extern Object* player;
 extern Object* platform;
 extern Sprite* platformSprite;
 
-
 //call this to to set pointer to this client's player 
 void setPlayer(Object* player);
 //call this to to get pointer to this client's player 

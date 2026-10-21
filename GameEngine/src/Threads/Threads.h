@@ -48,6 +48,6 @@ static std::condition_variable cv;
 void runMovingObject(Object* movingObj, int minX, int maxX, bool isXorY); //Creates a thread to handle moving objects
 void runHandlePhysics(Object* obj, float forceX, float forceY, float magnitutde); //Creates a thread to handle physics
 void runServer(); //Runs a new server
-void runClient(Object* player); //Runs a new client using the player object
+void runClient(Object* player, float* offset); //Runs a new client using the player object
 void startThreads(); //Starts the ThreadPool and creates the Thread Objects
 void endThreads(); //Ends the ThreadPool and frees the Thread Objetcs

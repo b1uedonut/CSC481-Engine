@@ -32,5 +32,5 @@ extern std::mutex objectsListLock;
 * request_client is called on when the user chooses the Request-Reply style communication for the client, in which
 * the client sends a request to the server and the server responds with a message of its own.
 */
-void request_client(Object *object);
+void request_client(Object *object, float* offset);
 
