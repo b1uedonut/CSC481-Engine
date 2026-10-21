@@ -7,7 +7,7 @@
 
 //this class is to be purely virtual, as stated in slides
 
-using Component = std::variant<int, float, bool, Sprite*, SDL_FRect*>;
+using Component = std::variant<int, float, bool, Sprite*, SDL_FRect*, SDL_Color>;
 
 
 class Object {

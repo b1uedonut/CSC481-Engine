@@ -4,6 +4,8 @@ int nextId = 0;
 int nextPlatform = -2;
 bool toRight = true;
 int totalMoves = 0;
+bool moveDown = true;
+int totalMovesVertical = 0;
 std::list<ServerObject*> currentPositions;
 std::atomic<bool> isRunning{ true };
 std::mutex serverPositionsMutex;
@@ -122,6 +124,15 @@ void reply_handler() {
         dynamicPlatform->posX = obj->posX;
         dynamicPlatform->posY = obj->posY;
         dynamicPlatform->type = PLATFORM;
+        if (hasComponent(obj, "isHorizontal")) {
+            dynamicPlatform->isHorizontal = obj->getComponent<bool>("isHorizontal");
+        }
+        if (hasComponent(obj, "speed")) {
+            dynamicPlatform->speed = obj->getComponent<float>("speed");
+        }
+        if (hasComponent(obj, "duration")) {
+            dynamicPlatform->duration = obj->getComponent<int>("duration");
+        }
         currentPositions.push_front(dynamicPlatform);
     }
     
@@ -133,20 +144,41 @@ void reply_handler() {
             std::lock_guard<std::mutex> lock(serverPositionsMutex);
             for (ServerObject* serverObj : currentPositions) {
                 if (serverObj->type == PLATFORM) {
-                    if (toRight) {
-                        applyServerPhysics(serverObj, 1, 0, 3);
-                    }
-                    else {
-                        applyServerPhysics(serverObj, -1, 0, 3);
-                    }
-                    totalMoves++;
-                    if (totalMoves >= 500) {
-                        totalMoves = 0;
+                    if (serverObj->isHorizontal) {
                         if (toRight) {
-                            toRight = false;
+                            applyServerPhysics(serverObj, 1, 0, serverObj->speed);
                         }
                         else {
-                            toRight = true;
+                            applyServerPhysics(serverObj, -1, 0, serverObj->speed);
+                        }
+                        totalMoves++;
+                        if (totalMoves >= serverObj->duration) {
+                            totalMoves = 0;
+                            if (toRight) {
+                                toRight = false;
+                            }
+                            else {
+                                toRight = true;
+                            }
+                        }
+                    }
+                    if (!serverObj->isHorizontal) {
+                        if (moveDown) {
+                            //in sdl down is pos
+                            applyServerPhysics(serverObj, 0, 1, serverObj->speed);
+                        }
+                        else {
+                            applyServerPhysics(serverObj, 0, -1, serverObj->speed);
+                        }
+                        totalMovesVertical++;
+                        if (totalMovesVertical >= serverObj->duration) {
+                            totalMovesVertical = 0;
+                            if (moveDown) {
+                                moveDown = false;
+                            }
+                            else {
+                                moveDown = true;
+                            }
                         }
                     }
                 }

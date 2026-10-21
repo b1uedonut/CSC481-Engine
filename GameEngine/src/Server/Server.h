@@ -62,6 +62,9 @@ typedef struct {
     float posX;
     float posY;
     int type;
+    bool isHorizontal;
+    float speed;
+    int duration;
 } ServerObject;
 
 //next id for a new server object to be assigned
