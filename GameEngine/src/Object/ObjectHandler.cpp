@@ -31,16 +31,16 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 		return NULL;
 	}
 	if (isMovable && !dynamicPlatform) {
-		moveable.push_front(newObject); //If the object is able to be moved, put it in the movable list
+		moveable.push_front(newObject); //If the object is able to be moved, put it in the movable list (except dynamic platforms which are handled elsewhere)
 	}
-	if (isMovable) {
+	if (isMovable) { //If anything is moveable, it needs a target position
 		setComponent(newObject, "targetPosX", posX);
 		setComponent(newObject, "targetPosY", posY);
 	}
 	else {
 		statics.push_front(newObject); //If the object is not able to be moved, put it in the statics list
 	}
-	if (!dynamicPlatform) {
+	if (!dynamicPlatform) { //We give everything a collision box except dynamic platform which is handled elsewhere
 		setComponent(newObject, "collisionBox", new SDL_FRect(posX, posY, width, height));
 	}
 
@@ -58,7 +58,7 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 std::list<std::list<Object*>> checkCollisions() {
 	std::list<std::list<Object*>> collisions; //2D array of collisions
 	int currentCollision = 0;
-	for (auto* o : moveable) { //Check the objects that have moved
+	for (auto* o : moveable) { //Check the objects that are moveable
 		for (auto* p : objects) { //Against all the objects
 			if (o == p) {
 				continue; //If the objects are the same, continue
@@ -68,9 +68,6 @@ std::list<std::list<Object*>> checkCollisions() {
 				if (SDL_HasRectIntersectionFloat(o->getComponent<SDL_FRect*>("collisionBox"), p->getComponent<SDL_FRect*>("collisionBox"))) { //If the collision boxes for the objects overlap
 					collisions.push_back({ o, p }); //Add objects to the 2D array
 				}
-				//if (SDL_HasRectIntersectionFloat(o->collisionBox, p->collisionBox)) { //If the collision boxes for the objects overlap
-				//	collisions.push_back({ o, p }); //Add objects to the 2D array
-				//}
 			}
 		}
 	}
@@ -89,7 +86,7 @@ void setSpawnPoint(Object* player, float posX, float posY) {
 }
 
 void teleportObjects(float offset) {
-	for (Object* o : objects) {
+	for (Object* o : objects) { 
 		o->posX += (offset);
 
 		if (hasComponent(o, "collisionBox")) {

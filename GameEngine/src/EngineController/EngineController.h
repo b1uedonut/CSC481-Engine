@@ -5,7 +5,7 @@
 
 static bool running = true; //Controls if the game is running
 
-static SDL_Window* window;
+static SDL_Window* window; //The window the game is running in
 
 const int WINDOW_WIDTH = 1920;  /*  Width of the game window to be created*/
 const int WINDOW_HEIGHT = 1080; /*  Height of the game window to be created*/

@@ -113,8 +113,7 @@ void request_client(Object* object, float* offset) {
                 bool playerFound = false;
                 for (Object* existingPlayer : objects) {
                     if (existingPlayer->objectId == retrievedId) {
-                        printf("offset: %f\n", *offset);
-                        existingPlayer->posX = retrievedX - *offset;
+                        existingPlayer->posX = retrievedX - *offset; //We subtract an offset (For side scrolling)
                         existingPlayer->posY = retrievedY;
                         playerFound = true;
                         updateServerObject(existingPlayer);
@@ -135,7 +134,7 @@ void request_client(Object* object, float* offset) {
                         int playerHeight = mainPlayer->height;
 
                         Object * newPlayer = createObjects(playerName, playerWidth, playerHeight,
-                            retrievedX, retrievedY, true, true);
+                            retrievedX - *offset, retrievedY, true, true);
                         if (hasComponent(mainPlayer, "sprite")) {
                             Sprite* playerSprite = mainPlayer->getComponent<Sprite*>("sprite");
                             setComponent(newPlayer, "sprite", playerSprite);

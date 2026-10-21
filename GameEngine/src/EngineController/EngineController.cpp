@@ -3,7 +3,7 @@
 SDL_Renderer* start(int argc, char* argv[1]) {
 
     if (argc > 1 && std::string(argv[1]) == "server") { //Run in command line with the server parameter on the first game engine call. 
-        reply_handler();
+        reply_handler(); //We don't run on a seperate thread so that server is seperated from the clients
     }
 
 	running = true;
@@ -25,6 +25,8 @@ SDL_Renderer* start(int argc, char* argv[1]) {
         SDL_Quit();
         return NULL;
     }
+
+    timeLineInstance.init();
 
     return renderer;
 }

@@ -36,6 +36,6 @@ void updateObjects(float deltaTime); //Updates all objects
 void moveObjects(float distanceMoved, float deltaTime); //Moves all objects in the X direction by the inputed distanceMoved * deltaTime
 void setSpawnPoint(Object* player, float posX, float posY); //Sets the players spawn point
 void killPlayer(Object* player); //Resets the players position to the players spawn point
-void teleportObjects(float offset);
+void teleportObjects(float offset); //Teleports an object by an offset (in the X direction)
 void destroyObjects(); //Destroys all objects
 void drawSprites(SDL_Renderer* renderer); //Draws all sprites
