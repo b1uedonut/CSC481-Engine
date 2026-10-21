@@ -29,8 +29,10 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 	if (!newObject) {
 		return NULL;
 	}
-	if (isMovable) {
+	if (isMovable && !dynamicPlatform) {
 		moveable.push_front(newObject); //If the object is able to be moved, put it in the movable list
+	}
+	if (isMovable) {
 		setComponent(newObject, "targetPosX", posX);
 		setComponent(newObject, "targetPosY", posY);
 	}
@@ -55,7 +57,7 @@ Object* createObjects(const char* name, int width, int height, float posX, float
 std::list<std::list<Object*>> checkCollisions() {
 	std::list<std::list<Object*>> collisions; //2D array of collisions
 	int currentCollision = 0;
-	for (auto* o : moved) { //Check the objects that have moved
+	for (auto* o : moveable) { //Check the objects that have moved
 		for (auto* p : objects) { //Against all the objects
 			if (o == p) {
 				continue; //If the objects are the same, continue
@@ -71,7 +73,6 @@ std::list<std::list<Object*>> checkCollisions() {
 			}
 		}
 	}
-	moved.clear(); //Clear out the list of moved objects
 	return collisions;
 }
 
@@ -95,6 +96,13 @@ void killPlayer(Object* player) {
 			setComponent(player, "targetPosX", player->getComponent<float>("spawnPointX"));
 			setComponent(player, "targetPosY", player->getComponent<float>("spawnPointY"));
 		}
+
+		if (hasComponent(player, "collisionBox")) {
+			SDL_FRect* collisionBox = player->getComponent<SDL_FRect*>("collisionBox");
+			collisionBox->x = player->posX;
+			collisionBox->y = player->posY;
+			setComponent(player, "collisionBox", collisionBox);
+		}
 	}
 }
 
@@ -102,9 +110,10 @@ void moveObjects(float distanceMoved, float deltaTime) {
 	for (Object* o : objects) {
 		o->posX -= (distanceMoved * deltaTime);
 		
-		if (hasComponent(o, "targetPosX")) {
-			float targetPosX = o->getComponent<float>("targetPosX") - (distanceMoved * deltaTime);
-			setComponent(o, "targetPosX", targetPosX);
+		if (hasComponent(o, "collisionBox")) {
+			SDL_FRect* collisionBox = o->getComponent<SDL_FRect*>("collisionBox");
+			collisionBox->x -= (distanceMoved * deltaTime);
+			setComponent(o, "collisionBox", collisionBox);
 		}
 	}
 }
