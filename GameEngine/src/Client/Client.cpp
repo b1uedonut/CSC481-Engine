@@ -45,7 +45,7 @@ void request_client(Object* object, float* offset) {
     int localObjectId = object->objectId;
 
     while (isRunning.load()) {
-        float xCoord = object->posX;
+        float xCoord = object->posX + *offset;
         float yCoord = object->posY;
 
         //send object id, x and y positions, and player type as message to server
