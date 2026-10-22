@@ -13,7 +13,7 @@ bool moveDown = true;
 //int tracking total moves for vertical server movement
 int totalMovesVertical = 0;
 //current list of server objects
-std::list<ServerObject*> currentPositions;
+std::list<Object*> currentPositions;
 //atomic bool for if server is running
 std::atomic<bool> isRunning{ true };
 //mutex for server objects
@@ -35,11 +35,12 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
     {
         //before checking for clients, add preregistered object to front of list
         std::lock_guard<std::mutex> lock(serverPositionsMutex);
-        ServerObject* preRegisteredObject = new ServerObject();
-        preRegisteredObject->objectId = assignedObjectId;
-        preRegisteredObject->posX = 0.0f;
-        preRegisteredObject->posY = 0.0f;
-        preRegisteredObject->type = PLAYER;
+        Object* preRegisteredObject = new Object("prereg", assignedObjectId, 64, 64, 0.0f, 0.0f);
+        //preRegisteredObject->objectId = assignedObjectId;
+        //preRegisteredObject->posX = 0.0f;
+        //preRegisteredObject->posY = 0.0f;
+        setComponent(preRegisteredObject, "type", PLAYER);
+        //preRegisteredObject->type = PLAYER;
         currentPositions.push_front(preRegisteredObject);
     }
 
@@ -80,11 +81,14 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
             {
                 //lock mutex and for each server object check for matching id and update position
                 std::lock_guard<std::mutex> lock(serverPositionsMutex);
-                for (ServerObject* existingPlayer : currentPositions) {
+                for (Object* existingPlayer : currentPositions) {
                     if (existingPlayer->objectId == assignedObjectId) {
                         existingPlayer->posX = retrievedX;
                         existingPlayer->posY = retrievedY;
-                        existingPlayer->type = retrievedType;
+                        if (hasComponent(existingPlayer, "type")) {
+                            setComponent(existingPlayer, "type", retrievedType);
+                        }
+                        //existingPlayer->type = retrievedType;
                         break;
                     }
                 }
@@ -96,10 +100,14 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
             //create response string for client and append every server object, along with its id, x and y positions, and type
             std::lock_guard<std::mutex> lock(serverPositionsMutex);
             for (const auto& pos : currentPositions) {
+                int type;
+                if (hasComponent(pos, "type")) {
+                    type = pos->getComponent<int>("type");
+                }
                 reply_str += std::to_string(pos->objectId) + "," +
                     std::to_string(pos->posX) + "," +
                     std::to_string(pos->posY) + "," +
-                    std::to_string(pos->type) + ";";
+                    std::to_string(type) + ";";
             }
         }
         //send message across socket
@@ -111,7 +119,7 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
     {
         //lock mutex for server objects and remove player from server objects if no longer connected
         std::lock_guard<std::mutex> lock(serverPositionsMutex);
-        currentPositions.remove_if([assignedObjectId](ServerObject* p) {
+        currentPositions.remove_if([assignedObjectId](Object* p) {
             if (p->objectId == assignedObjectId) {
                 delete p;
                 return true;
@@ -141,24 +149,28 @@ void reply_handler() {
     
     //before listening for clients, take any object in objects list (which all are dynamic platforms), and create a server object with PLATFORM type, setting its 
     //custom values for movement type though components
-    for (Object* obj : objects) {
-        ServerObject* dynamicPlatform = new ServerObject();
-        dynamicPlatform->objectId = nextPlatform--;
-        dynamicPlatform->posX = obj->posX;
-        dynamicPlatform->posY = obj->posY;
-        dynamicPlatform->type = PLATFORM;
-        if (hasComponent(obj, "isHorizontal")) {
-            dynamicPlatform->isHorizontal = obj->getComponent<bool>("isHorizontal");
+    {
+        //before checking for clients, add preregistered object to front of list
+        std::lock_guard<std::mutex> lock(serverPositionsMutex);
+        for (Object* obj : objects) {
+            //Object* dynamicPlatform = new Object("platform", nextPlatform--, );
+            //dynamicPlatform->objectId = nextPlatform--;
+            //dynamicPlatform->posX = obj->posX;
+            //dynamicPlatform->posY = obj->posY;
+            //dynamicPlatform->type = PLATFORM;
+            //if (hasComponent(obj, "isHorizontal")) {
+            //    dynamicPlatform->isHorizontal = obj->getComponent<bool>("isHorizontal");
+            //}
+            //if (hasComponent(obj, "speed")) {
+            //    dynamicPlatform->speed = obj->getComponent<float>("speed");
+            //}
+            //if (hasComponent(obj, "duration")) {
+            //    dynamicPlatform->duration = obj->getComponent<int>("duration");
+            //}
+            obj->objectId = nextPlatform--;
+            currentPositions.push_front(obj);
         }
-        if (hasComponent(obj, "speed")) {
-            dynamicPlatform->speed = obj->getComponent<float>("speed");
-        }
-        if (hasComponent(obj, "duration")) {
-            dynamicPlatform->duration = obj->getComponent<int>("duration");
-        }
-        currentPositions.push_front(dynamicPlatform);
     }
-    
     while (isRunning.load()) {
         //begin clock for server hz cap
         auto now = clock::now();
@@ -167,17 +179,37 @@ void reply_handler() {
         {
             //take server objects lock and for every platform calculate and apply the physics to move the plaform
             std::lock_guard<std::mutex> lock(serverPositionsMutex);
-            for (ServerObject* serverObj : currentPositions) {
-                if (serverObj->type == PLATFORM) {
-                    if (serverObj->isHorizontal) {
+            for (Object* serverObj : currentPositions) {
+                if (hasComponent(serverObj, "type") && serverObj->getComponent<int>("type") == PLATFORM) {
+                    float speed = 1;
+                    if (hasComponent(serverObj, "speed")) {
+                        speed = serverObj->getComponent<float>("speed");
+                    }
+                    int duration = 300;
+                    if (hasComponent(serverObj, "duration")) {
+                        duration = serverObj->getComponent<int>("duration");
+                    }
+                    int movementType = 0;
+                    if (hasComponent(serverObj, "isHorizontal")) {
+                        if (serverObj->getComponent<bool>("isHorizontal")) {
+                            movementType = 1;
+                        }
+                        if (!serverObj->getComponent<bool>("isHorizontal")) {
+                            movementType = 2;
+                        }
+                    }
+
+                    if (movementType == 1) {
                         if (toRight) {
-                            applyServerPhysics(serverObj, 1, 0, serverObj->speed);
+
+                            applyServerPhysics(serverObj, 1, 0, speed);
                         }
                         else {
-                            applyServerPhysics(serverObj, -1, 0, serverObj->speed);
+                            applyServerPhysics(serverObj, -1, 0, speed);
                         }
+                        
                         totalMoves++;
-                        if (totalMoves >= serverObj->duration) {
+                        if (totalMoves >= duration) {
                             totalMoves = 0;
                             if (toRight) {
                                 toRight = false;
@@ -187,16 +219,16 @@ void reply_handler() {
                             }
                         }
                     }
-                    if (!serverObj->isHorizontal) {
+                    if (movementType == 2) {
                         if (moveDown) {
                             //in sdl down is pos
-                            applyServerPhysics(serverObj, 0, 1, serverObj->speed);
+                            applyServerPhysics(serverObj, 0, 1, speed);
                         }
                         else {
-                            applyServerPhysics(serverObj, 0, -1, serverObj->speed);
+                            applyServerPhysics(serverObj, 0, -1, speed);
                         }
                         totalMovesVertical++;
-                        if (totalMovesVertical >= serverObj->duration) {
+                        if (totalMovesVertical >= duration) {
                             totalMovesVertical = 0;
                             if (moveDown) {
                                 moveDown = false;
@@ -253,7 +285,7 @@ void runDedicatedClientThread(std::string tcpEndpoint, int clientId) {
 }
 
 //Applys a force to an inputted server object
-void applyServerPhysics(ServerObject* obj, float forceX, float forceY, float magnitute) {
+void applyServerPhysics(Object* obj, float forceX, float forceY, float magnitute) {
     float PosX = forceX * magnitute;
     float PosY = forceY * magnitute;
 

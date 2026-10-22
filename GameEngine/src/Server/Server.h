@@ -12,6 +12,8 @@
 #include <sstream>
 #include <condition_variable>
 #include "../Threads/Threads.h"
+#include "../Object/Object.h"
+#include "../Physics/Physics.h"
 
 // definition for int parameter to be used in context creation call
 #define THREADS 1
@@ -20,21 +22,21 @@
 // definition for int type of object if it is a platform
 #define PLATFORM 2
 
-//server side object that stores server objects id and positions to send to clients on request
-typedef struct {
-    int objectId;
-    float posX;
-    float posY;
-    int type;
-    bool isHorizontal;
-    float speed;
-    int duration;
-} ServerObject;
+////server side object that stores server objects id and positions to send to clients on request
+//typedef struct {
+//    int objectId;
+//    float posX;
+//    float posY;
+//    int type;
+//    bool isHorizontal;
+//    float speed;
+//    int duration;
+//} ServerObject;
 
 //next id for a new server object to be assigned
 extern int nextId;
 //list of current ServerObjects objects logged into server
-extern std::list<ServerObject*> currentPositions;
+extern std::list<Object*> currentPositions;
 //bool on whether server is currently running or not
 extern std::atomic<bool> isRunning;
 //mutex handling access to serverPositions list by and client/server thread instances
@@ -50,4 +52,4 @@ void dedicatedClientWorker(zmq::context_t* context, std::string inprocEndpoint, 
 void runDedicatedClientThread(std::string tcpEndpoint, int clientId);
 
 //server-side physics handling movement of dynamic platforms
-void applyServerPhysics(ServerObject* obj, float forceX, float forceY, float magnitute);
+void applyServerPhysics(Object* obj, float forceX, float forceY, float magnitute);

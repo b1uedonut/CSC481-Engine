@@ -146,6 +146,7 @@ void request_client(Object* object, float* offset) {
                     else {
                         //if platform type, create a new platform using the pointer to the selected platform as a template and the platformSprite
                         Object* mainPlatform = getPlatform();
+
                         if (mainPlatform == nullptr) {
                             break;
                         }
