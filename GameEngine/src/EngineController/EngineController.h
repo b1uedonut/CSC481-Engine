@@ -1,12 +1,9 @@
 #pragma once
 #include "../Threads/Threads.h"
 #include "../Server/Server.h"
-#include "../Event/EventManager.h"
 #include <atomic>
 
 static bool running = true; //Controls if the game is running
-
-static EventManager event;
 
 static SDL_Window* window; //The window the game is running in
 
