@@ -2,22 +2,47 @@
 #pragma once 
 #include <functional>    // For std::function, used for event handlers
 #include <unordered_map> // For std::unordered_map, to store event listeners
+#include <variant>
 #include <vector>        
 #include <string>       
+
+class Event {
+public:
+    const char* name;
+
+    using Handler = std::function<void()>;
+
+    Handler handler;
+
+    std::map<std::string, Component> objComponents;
+
+    Event(const char* name, Handler handler);
+
+    template <typename T>
+    T getComponent(const std::string& key) {
+        return std::get<T>(objComponents.at(key));
+    }
+};
+
+
+void setComponent(Object* obj, const std::string& key, Component value); //set given component for object
+
+bool hasComponent(Object* obj, const std::string& key); //return bool on whether given component key is stored for the object
+
 
 // EventManager class: Handles event subscription and emission
 // This is a simple event system where components can subscribe to events by name
 // and emit events to call all subscribed handlers for that event.
 class EventManager {
 public:
-    // Type alias for handler functions (void functions with no arguments)
+
     using Handler = std::function<void()>;
 
     // Subscribe a handler to a specific event
     // eventName: The name of the event (e.g., "CollisionEvent")
     // handler: The function to call when the event is emitted
-    void subscribe(const std::string& eventName, Handler handler) {
-        listeners[eventName].push_back(handler);
+    void subscribe(Event* event) {
+        listeners[event->name].push_back(event->handler);
     }
 
     // Emit an event, calling all subscribed handlers
