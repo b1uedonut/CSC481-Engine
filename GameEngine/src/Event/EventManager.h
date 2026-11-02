@@ -5,6 +5,13 @@
 #include <variant>
 #include <vector>        
 #include <string>       
+#include <map>
+#include "../Object/Object.h"
+#include "../EngineController/EngineController.h"
+
+using Component = std::variant<int, float, bool, Sprite*, SDL_FRect*, SDL_Color>;
+
+extern std::list<Event*> events;
 
 class Event {
 public:
@@ -16,7 +23,10 @@ public:
 
     std::map<std::string, Component> objComponents;
 
-    Event(const char* name, Handler handler);
+    Event(const char* name, Handler handler) {
+        this->name = name;
+        this->handler = handler;
+    }
 
     template <typename T>
     T getComponent(const std::string& key) {

@@ -1,15 +1,13 @@
 #include "EventManager.h"
 
-Event(const char* name, Handler handler) {
-	this.name = name;
-	this.handler = handler;
-}
+std::list<Event*> events;
 
 void onPlayerDeath() {
 
 }
 
 void subscribeDeathEvent() {
-	Event* deathEvent = new Event("Death", onPlayerDeath());
+	Event* deathEvent = new Event("Death", [&]() { onPlayerDeath(); });
+	events.push_back(deathEvent);
 	event.subscribe(deathEvent);
 }
