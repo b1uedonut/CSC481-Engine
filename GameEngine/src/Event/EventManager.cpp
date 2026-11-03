@@ -1,41 +1,46 @@
 #include "EventManager.h"
 
 std::list<Event*> events;
+std::unordered_map<std::string, std::vector<std::function<void(Event*)>>> EventManager::listeners;
 
 void onPlayerDeath(Event* event) {
+	SDL_Log("deathEvent");
 	if (player != nullptr)
 		killPlayer(player);
+	delete event;
 }
 
 void subscribeDeathEvent() {
-	Event* deathEvent = new Event("Death");
-	events.push_back(deathEvent);
-	event.subscribe("Death", [&](Event *) { onPlayerDeath(deathEvent); });
+	event.subscribe("Death", onPlayerDeath);
 }
 
 void onPlayerInput(Event* event) {
+	SDL_Log("onPlayerInput");
 	if (hasComponent(event, "KeyCode")) {
-		SDL_Keycode key = event->getComponent<SDL_Keycode>("KeyCode");
+		SDL_Scancode key = event->getComponent<SDL_Scancode>("KeyCode");
 		if (key == SDL_SCANCODE_W) {
+			SDL_Log("Up");
 			//
 		}
 		else if (key == SDL_SCANCODE_A) {
+			SDL_Log("Left");
 			//
 		}
 		else if (key == SDL_SCANCODE_S) {
+			SDL_Log("Down");
 			//
 		}
 		else if (key == SDL_SCANCODE_D) {
+			SDL_Log("Right");
 			//
 		}
 	}
+
+	delete event;
 }
 
-void subscribeInputEvent(SDL_Keycode key) {
-	Event* inputEvent = new Event("Input");
-	setComponent(inputEvent, "KeyCode", key);
-	events.push_back(inputEvent);
-	event.subscribe("Input", [&](Event *) { onPlayerDeath(inputEvent); });
+void subscribeInputEvent() {
+	event.subscribe("Input", onPlayerInput);
 }
 
 void setComponent(Event* event, const std::string& key, eventComponent value) {

@@ -28,11 +28,16 @@ SDL_Renderer* start(int argc, char* argv[1]) {
 
     timeLineInstance.init();
 
+    subscribeInputEvent();
+    subscribeDeathEvent();
+
     return renderer;
 }
 
 void update() {
-
+    keyPressed();
+    timeLineInstance.update();
+    updateObjects(timeLineInstance.getDelta());
 }
 
 void end(SDL_Renderer* renderer) {

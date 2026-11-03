@@ -9,7 +9,7 @@
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"
 
-using eventComponent = std::variant<SDL_Keycode>;
+using eventComponent = std::variant<SDL_Scancode>;
 
 class Event {
 public:
@@ -63,8 +63,11 @@ public:
 
 private:
     // Map from event names to vectors of handlers
-    std::unordered_map<std::string, std::vector<Handler>> listeners;
+    static std::unordered_map<std::string, std::vector<Handler>> listeners;
 };
 
 
 static EventManager event;
+
+void subscribeInputEvent();
+void subscribeDeathEvent();
