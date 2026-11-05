@@ -1,4 +1,6 @@
 #include "EventManager.h"
+#include "ObjectHandler.h"
+#include "../IO/IO.h"
 
 std::list<Event*> events;
 std::unordered_map<std::string, std::vector<std::function<void(Event*)>>> EventManager::listeners;
@@ -19,7 +21,7 @@ void onPlayerInput(Event* event) {
 	SDL_Log("onPlayerInput");
 	if (hasComponent(event, "KeyCode")) {
 		SDL_Scancode key = event->getComponent<SDL_Scancode>("KeyCode");
-		if (key == SDL_SCANCODE_W) {
+		if (isKeyPressed(SDL_SCANCODE_W)) {
 			SDL_Log("Up");
 			//
 		}
@@ -40,7 +42,12 @@ void onPlayerInput(Event* event) {
 	delete event;
 }
 
+void subscribeInputEvent() {
+    event.subscribe("Input", onPlayerInput);
+}
+
 void onObjectCollision(Event* event) {
+    std::list<std::list<Object*>> collides = checkCollisions();
     if (!collides.empty()) {
         for (auto o : collides) {
             Object* collider = o.front();
@@ -76,40 +83,36 @@ void onObjectCollision(Event* event) {
                 min = minY;
             }
 
-
             if (min == up) {
-                collider->posY = (collidee->posY - collider->height); //Up
+                collider->posY = (collidee->posY - collider->height); // Up
                 if (hasComponent(collider, "targetPosY")) {
                     setComponent(collider, "targetPosY", collidee->posY - collider->height);
                 }
-                //canJump = true;
-                //SDL_Log("up");
             }
             else if (min == left) {
-                collider->posX = (collidee->posX - collider->width); //Left
-                //SDL_Log("left");
+                collider->posX = (collidee->posX - collider->width); // Left
             }
             else if (min == right) {
-                collider->posX = (collidee->posX + collidee->width); //Right
-                //SDL_Log("right");
+                collider->posX = (collidee->posX + collidee->width); // Right
             }
             else if (min == down) {
-                collider->posY = (collidee->posY + collidee->height); //Down
-                //SDL_Log("down");
-            }
-            else {
-                //canJump = false;
+                collider->posY = (collidee->posY + collidee->height); // Down
             }
         }
     }
+    delete event;
 }
 
 void subscribeCollisionEvent() {
-	event.subscribe("Collision", NULL);
+	event.subscribe("Collision", onObjectCollision);
 }
 
-void subscribeInputEvent() {
-	event.subscribe("Input", onPlayerInput);
+void onPlayerSpawn(Event* event) {
+    delete event;
+}
+
+void subscribeSpawnEvent() {
+    event.subscribe("Spawn", onPlayerSpawn);
 }
 
 void setComponent(Event* event, const std::string& key, eventComponent value) {
