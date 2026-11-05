@@ -8,6 +8,7 @@
 #include <map>
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"
+#include <queue>
 
 using eventComponent = std::variant<SDL_Scancode>;
 
@@ -49,21 +50,37 @@ public:
         listeners[name].push_back(handler);
     }
 
-    // Emit an event, calling all subscribed handlers
-    // eventName: The name of the event to emit
-    void emit(Event* event) {
-        // Find the list of handlers for the event
-        auto it = listeners.find(event->name);
-        if (it != listeners.end()) {
-            for (auto& handler : it->second) {
-                handler(event);
+    void queueEvent(Event* event) {
+        m_eventQueue.push(event);
+    }
+
+    void processEvents() {
+
+        // 1. Get the number of events *currently* in the queue.
+        int eventsToProcess = m_eventQueue.size();
+
+        // 2. Only process that many events.
+        // This prevents an infinite loop *within this frame*.
+        // New events queued by handlers will be processed on the *next* frame.
+        for (int i = 0; i < eventsToProcess; ++i) {
+
+            // Get the event from the front of the queue
+            Event* newEvent = m_eventQueue.front();
+            m_eventQueue.pop(); // Remove it
+
+            // Find the list of handlers for the event
+            auto it = listeners.find(newEvent->name);
+            if (it != listeners.end()) {
+                for (auto& handler : it->second) {
+                    handler(newEvent);
+                }
             }
         }
     }
 
 private:
-    // Map from event names to vectors of handlers
     static std::unordered_map<std::string, std::vector<Handler>> listeners;
+    static std::queue< Event * > m_eventQueue;
 };
 
 

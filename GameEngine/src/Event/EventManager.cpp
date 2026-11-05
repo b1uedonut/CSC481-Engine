@@ -2,6 +2,7 @@
 
 std::list<Event*> events;
 std::unordered_map<std::string, std::vector<std::function<void(Event*)>>> EventManager::listeners;
+std::queue< Event* > EventManager::m_eventQueue;
 
 void onPlayerDeath(Event* event) {
 	SDL_Log("deathEvent");
