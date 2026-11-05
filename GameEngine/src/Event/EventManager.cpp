@@ -39,6 +39,14 @@ void onPlayerInput(Event* event) {
 	delete event;
 }
 
+void onObjectCollision() {
+
+}
+
+void subscribeCollisionEvent() {
+	event.subscribe("Collision", NULL);
+}
+
 void subscribeInputEvent() {
 	event.subscribe("Input", onPlayerInput);
 }
