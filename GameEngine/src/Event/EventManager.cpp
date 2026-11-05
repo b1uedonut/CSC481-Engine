@@ -40,8 +40,68 @@ void onPlayerInput(Event* event) {
 	delete event;
 }
 
-void onObjectCollision() {
+void onObjectCollision(Event* event) {
+    if (!collides.empty()) {
+        for (auto o : collides) {
+            Object* collider = o.front();
+            Object* collidee = o.back();
 
+            float left = (collider->posX + collider->width) - collidee->posX;
+            float right = (collidee->posX + collidee->width) - collider->posX;
+            float up = (collider->posY + collider->height) - collidee->posY;
+            float down = (collidee->posY + collidee->height) - collider->posY;
+
+            float minX = 0;
+            float minY = 0;
+            float min = 0;
+
+            if (left < right) {
+                minX = left;
+            }
+            else {
+                minX = right;
+            }
+
+            if (up < down) {
+                minY = up;
+            }
+            else {
+                minY = down;
+            }
+
+            if (minX < minY) {
+                min = minX;
+            }
+            else {
+                min = minY;
+            }
+
+
+            if (min == up) {
+                collider->posY = (collidee->posY - collider->height); //Up
+                if (hasComponent(collider, "targetPosY")) {
+                    setComponent(collider, "targetPosY", collidee->posY - collider->height);
+                }
+                //canJump = true;
+                //SDL_Log("up");
+            }
+            else if (min == left) {
+                collider->posX = (collidee->posX - collider->width); //Left
+                //SDL_Log("left");
+            }
+            else if (min == right) {
+                collider->posX = (collidee->posX + collidee->width); //Right
+                //SDL_Log("right");
+            }
+            else if (min == down) {
+                collider->posY = (collidee->posY + collidee->height); //Down
+                //SDL_Log("down");
+            }
+            else {
+                //canJump = false;
+            }
+        }
+    }
 }
 
 void subscribeCollisionEvent() {
