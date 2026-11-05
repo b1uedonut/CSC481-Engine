@@ -7,7 +7,7 @@ void keyPressed() {
 		if (keyStates[i]) {
 			Event* inputEvent = new Event("Input");
 			setComponent(inputEvent, "KeyCode", (SDL_Scancode) i);
-			event.emit(inputEvent);
+			event.queueEvent(inputEvent);
 		}
 	}
 }

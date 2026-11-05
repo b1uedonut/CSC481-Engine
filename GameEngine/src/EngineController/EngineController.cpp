@@ -38,6 +38,7 @@ void update() {
     keyPressed();
     timeLineInstance.update();
     updateObjects(timeLineInstance.getDelta());
+    event.processEvents();
 }
 
 void end(SDL_Renderer* renderer) {
