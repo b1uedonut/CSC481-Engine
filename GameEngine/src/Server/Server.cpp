@@ -65,18 +65,18 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
             request_str.pop_back();
         }
 
-        //create string stream for request string from client to parse for id, xPos, yPos, and type of object
+        //create string stream for request string from client to parse for id, xPos, yPos, type of object, event name and componenCount
         std::stringstream ss(request_str);
         std::string idToken, xToken, yToken, typeToken;
 
         if (std::getline(ss, idToken, ',') &&
             std::getline(ss, xToken, ',') &&
             std::getline(ss, yToken, ',') &&
-            std::getline(ss, typeToken)) {
+            std::getline(ss, typeToken, ',')) {
 
             float retrievedX = std::stof(xToken);
             float retrievedY = std::stof(yToken);
-            int retrievedType = std::stof(typeToken);
+            int retrievedType = std::stoi(typeToken);
 
             {
                 //lock mutex and for each server object check for matching id and update position
@@ -90,6 +90,40 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
                         }
                         //existingPlayer->type = retrievedType;
                         break;
+                    }
+                }
+            }
+        }
+        std::string eventName, componentCount;
+        if (std::getline(ss, eventName, ',') &&
+            std::getline(ss, componentCount, ',')) {
+            int componentAmount = std::stoi(componentCount);
+
+            //check for a certain component name and handle accordingly
+            if (eventName == "Death") {
+                std::string componentName;
+                std::string componentValue;
+                float spawnX = 0;
+                float spawnY = 0;
+                //handle components sent
+                for (int i = 0; i < componentAmount; ++i) {
+                    if (std::getline(ss, componentName, ',') &&
+                        std::getline(ss, componentValue, ',')) {
+                        if (componentName == "SpawnPointX") {
+                            spawnX = stof(componentValue);
+                        }
+                        if (componentName == "SpawnPointY") {
+                            spawnY = stof(componentValue);
+                        }
+                    }
+                }
+                {
+                    std::lock_guard<std::mutex> lock(serverPositionsMutex);
+                    for (const auto& pos : currentPositions) {
+                        if (hasComponent(pos, "type") && pos->getComponent<int>("type") == PLAYER && pos->objectId == assignedObjectId) {
+                            pos->posX = spawnX;
+                            pos->posY = spawnY;
+                        }   
                     }
                 }
             }

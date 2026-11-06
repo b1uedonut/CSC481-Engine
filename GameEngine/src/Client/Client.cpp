@@ -2,11 +2,17 @@
 
 //mutex lock handling objects list
 std::mutex objectsListLock;
+Event* currentEvent = nullptr;
+
+void onPlayerDeath(Event* event) {
+    currentEvent = event;
+}
 
 void request_client(Object* object, float* offset) {
     //lists to track knownObjects and retrieved ids to handle disconnected players 
     std::list<int> knownObjectIds;
     std::list<int> retrievedIds;
+
 
     //create context and connect to main server socket
     zmq::context_t context(THREADS);
@@ -44,12 +50,54 @@ void request_client(Object* object, float* offset) {
     //set local variable as given object id
     int localObjectId = object->objectId;
 
+
+
     while (isRunning.load()) {
+
         float xCoord = object->posX + *offset;
         float yCoord = object->posY;
 
         //send object id, x and y positions, and player type as message to server
-        std::string toServer = std::format("{},{},{},{};", localObjectId, xCoord, yCoord, PLAYER);
+        std::string toServer;
+
+        toServer = std::format("{},{},{},{}", localObjectId, xCoord, yCoord, PLAYER);
+        
+        if (currentEvent != nullptr) {
+            //append event name
+            toServer.append(",");
+            toServer.append(currentEvent->name);
+
+            //append event component map count 
+            int componentCount = static_cast<int>(currentEvent->eventComponents.size());
+            toServer.append(","); 
+            toServer.append(std::to_string(componentCount));
+
+            //append each component's key (name) and value
+            for (const auto& [key, value] : currentEvent->eventComponents) {
+                toServer.append(",");
+                toServer.append(key);
+                toServer.append(","); 
+                // Use std::visit to safely extract types out of std::variant
+                std::visit([&toServer](auto&& arg) {
+                    using T = std::decay_t<decltype(arg)>;
+
+                    if constexpr (std::is_same_v<T, SDL_Scancode>) {
+                        // Cast enums to int for numeric serialization
+                        toServer.append(std::to_string(static_cast<int>(arg)));
+                    }
+                    else if constexpr (std::is_same_v<T, std::string>) {
+                        toServer.append(arg);
+                    }
+                    else {
+                        // For float, int, double, bool, etc.
+                        toServer.append(std::to_string(arg));
+                    }
+                }, value);
+            }
+        }
+
+        toServer.append(";");
+
         zmq::message_t request(toServer.size());
         std::memcpy(request.data(), toServer.data(), toServer.size());
 
@@ -92,7 +140,7 @@ void request_client(Object* object, float* offset) {
                 int retrievedId = std::stoi(idToken);
                 float retrievedX = std::stof(xToken);
                 float retrievedY = std::stof(yToken);
-                int retrievedType = std::stof(typeToken);
+                int retrievedType = std::stoi(typeToken);
 
                 retrievedIds.push_back(retrievedId);
                 parsedFrameEntities.push_back({ retrievedId, retrievedX, retrievedY, retrievedType});
@@ -104,10 +152,6 @@ void request_client(Object* object, float* offset) {
             std::unique_lock<std::mutex> lock(objectsListLock);
 
             for (const auto& [retrievedId, retrievedX, retrievedY, retrievedType] : parsedFrameEntities) {
-                //if retrieved id matches this client instances id, skip, as we do not need to update our local states from server
-                if (retrievedId == localObjectId) {
-                    continue;
-                }
 
                 //search for a matching object id in objects list and update position and collisionBox for object if found
                 bool playerFound = false;
@@ -194,6 +238,8 @@ void request_client(Object* object, float* offset) {
                     return false;
                     });
             }
+            //reset currentEvent pointer to null
+            currentEvent = nullptr;
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
@@ -202,3 +248,4 @@ void request_client(Object* object, float* offset) {
     client_socket.close();
     context.close();
 }
+

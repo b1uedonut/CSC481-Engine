@@ -1,17 +1,18 @@
 #include "EventManager.h"
-#include "ObjectHandler.h"
+#include "../Object/ObjectHandler.h"
 #include "../IO/IO.h"
+#include "../Client/Client.h"
 
 std::list<Event*> events;
 std::unordered_map<std::string, std::vector<std::function<void(Event*)>>> EventManager::listeners;
 std::queue< Event* > EventManager::m_eventQueue;
 
-void onPlayerDeath(Event* event) {
-	SDL_Log("deathEvent");
-	if (player != nullptr)
-		killPlayer(player);
-	delete event;
-}
+//void onPlayerDeath(Event* event) {
+//	SDL_Log("deathEvent");
+//	if (player != nullptr)
+//		killPlayer(player);
+//	delete event;
+//}
 
 void subscribeDeathEvent() {
 	event.subscribe("Death", onPlayerDeath);

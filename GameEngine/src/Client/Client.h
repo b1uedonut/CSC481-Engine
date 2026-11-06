@@ -16,6 +16,7 @@
 #include "../Object/Object.h"
 #include "../Object/ObjectHandler.h"
 #include "../Server/Server.h"
+#include "../Event/EventManager.h"
 
 // definition for int parameter to be used in context creation call
 # define THREADS 1
@@ -27,6 +28,8 @@
 //mutex lock for handling objects list
 extern std::mutex objectsListLock;
 
+extern Event* currentEvent;
+
 /*
 * (Utilizes M4 code starter on moodle)
 * request_client is called on when the user chooses the Request-Reply style communication for the client, in which
@@ -34,3 +37,4 @@ extern std::mutex objectsListLock;
 */
 void request_client(Object *object, float* offset);
 
+void onPlayerDeath(Event* event);
