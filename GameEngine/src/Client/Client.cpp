@@ -159,6 +159,12 @@ void request_client(Object* object, float* offset) {
                     if (existingPlayer->objectId == retrievedId) {
                         existingPlayer->posX = retrievedX - *offset; //We subtract an offset (For side scrolling)
                         existingPlayer->posY = retrievedY;
+                        if (hasComponent(existingPlayer, "targetPosX")) {
+                            setComponent(existingPlayer, "targetPosX", retrievedX - *offset);
+                        }
+                        if (hasComponent(existingPlayer, "targetPosY")) {
+                            setComponent(existingPlayer, "targetPosY", retrievedY);
+                        }
                         playerFound = true;
                         updateServerObject(existingPlayer);
                         break;
