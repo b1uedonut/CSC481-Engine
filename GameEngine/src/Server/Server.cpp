@@ -103,8 +103,8 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
             if (eventName == "Death") {
                 std::string componentName;
                 std::string componentValue;
-                float spawnX = 0;
-                float spawnY = 0;
+                float spawnX = 100;
+                float spawnY = 100;
                 //handle components sent
                 for (int i = 0; i < componentAmount; ++i) {
                     if (std::getline(ss, componentName, ',') &&
