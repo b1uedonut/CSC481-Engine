@@ -81,10 +81,12 @@ public:
 private:
     static std::unordered_map<std::string, std::vector<Handler>> listeners;
     static std::queue< Event * > m_eventQueue;
+
+    static Handler inputHandler;
 };
 
 
 static EventManager event;
 
-void subscribeInputEvent();
+void subscribeInputEvent(std::function<void(Event*)>);
 void subscribeDeathEvent();

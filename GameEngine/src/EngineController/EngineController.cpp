@@ -1,6 +1,6 @@
 #include "EngineController.h"
 
-SDL_Renderer* start(int argc, char* argv[1]) {
+SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEventFunc) {
 
     if (argc > 1 && std::string(argv[1]) == "server") { //Run in command line with the server parameter on the first game engine call. 
         reply_handler(); //We don't run on a seperate thread so that server is seperated from the clients
@@ -26,9 +26,10 @@ SDL_Renderer* start(int argc, char* argv[1]) {
         return NULL;
     }
 
-    timeLineInstance.init();
+    timeLineInstance = new Timeline();
+    timeLineInstance->init();
 
-    subscribeInputEvent();
+    subscribeInputEvent(inputEventFunc);
     subscribeDeathEvent();
 
     return renderer;
@@ -36,8 +37,9 @@ SDL_Renderer* start(int argc, char* argv[1]) {
 
 void update() {
     keyPressed();
-    timeLineInstance.update();
-    updateObjects(timeLineInstance.getDelta());
+    timeLineInstance->update();
+    //SDL_Log("delta: %f", timeLineInstance->getDelta());
+    updateObjects(timeLineInstance->getDelta());
     event.processEvents();
 }
 

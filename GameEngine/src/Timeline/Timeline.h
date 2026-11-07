@@ -4,7 +4,8 @@
 
 // Timeline struct that contains all the timeline variables and
 // functions within the struct itself
-struct Timeline{
+class Timeline{
+public:
 	double prevTime = 0;
 	double currentTime = 0;
 	double elapsedPausedTime = 0;
@@ -27,4 +28,4 @@ struct Timeline{
 };
 
 // Single timeline instance for usage
-static Timeline timeLineInstance = {};
+extern Timeline* timeLineInstance;

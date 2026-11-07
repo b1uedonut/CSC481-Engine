@@ -1,5 +1,7 @@
 #include "Timeline.h"
 
+Timeline* timeLineInstance = nullptr;
+
 // Initializes the time as the current tick count in SDL
 void Timeline::init() {
 	prevTime = SDL_GetTicks();

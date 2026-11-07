@@ -18,33 +18,33 @@ void subscribeDeathEvent() {
 	event.subscribe("Death", onPlayerDeath);
 }
 
-void onPlayerInput(Event* event) {
-	SDL_Log("onPlayerInput");
-	if (hasComponent(event, "KeyCode")) {
-		SDL_Scancode key = event->getComponent<SDL_Scancode>("KeyCode");
-		if (isKeyPressed(SDL_SCANCODE_W)) {
-			SDL_Log("Up");
-			//
-		}
-		else if (key == SDL_SCANCODE_A) {
-			SDL_Log("Left");
-			//
-		}
-		else if (key == SDL_SCANCODE_S) {
-			SDL_Log("Down");
-			//
-		}
-		else if (key == SDL_SCANCODE_D) {
-			SDL_Log("Right");
-			//
-		}
-	}
+//void onPlayerInput(Event* event) {
+//	SDL_Log("onPlayerInput");
+//	if (hasComponent(event, "KeyCode")) {
+//        SDL_Scancode key = event->getComponent<SDL_Scancode>("KeyCode");
+//        if (isKeyPressed(SDL_SCANCODE_W)) {
+//            SDL_Log("Up");
+//            //
+//        }
+//        else if (key == SDL_SCANCODE_A) {
+//            SDL_Log("Left");
+//            //
+//        }
+//        else if (key == SDL_SCANCODE_S) {
+//            SDL_Log("Down");
+//            //
+//        }
+//        else if (key == SDL_SCANCODE_D) {
+//            SDL_Log("Right");
+//            //
+//        }
+//	}
+//
+//	delete event;
+//}
 
-	delete event;
-}
-
-void subscribeInputEvent() {
-    event.subscribe("Input", onPlayerInput);
+void subscribeInputEvent(std::function<void(Event *)> inputHandler) {
+    event.subscribe("Input", inputHandler);
 }
 
 void onObjectCollision(Event* event) {
