@@ -30,6 +30,8 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
     timeLineInstance->init();
 
     subscribeInputEvent(inputEventFunc);
+    subscribeCollisionEvent();
+    subscribeSpawnEvent();
     subscribeDeathEvent();
 
     return renderer;

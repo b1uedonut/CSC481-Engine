@@ -90,3 +90,5 @@ static EventManager event;
 
 void subscribeInputEvent(std::function<void(Event*)>);
 void subscribeDeathEvent();
+void subscribeCollisionEvent();
+void subscribeSpawnEvent();
