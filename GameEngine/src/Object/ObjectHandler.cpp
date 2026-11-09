@@ -1,5 +1,6 @@
 #include "ObjectHandler.h"
 #include "../Client/Client.h"
+#include "../Event/EventManager.h"
 
 std::list<Object*> objects;
 std::forward_list<Object*> moveable;
@@ -66,7 +67,10 @@ std::list<std::list<Object*>> checkCollisions() {
 			if (hasComponent(o, "collisionBox") && hasComponent(p, "collisionBox")) {
 
 				if (SDL_HasRectIntersectionFloat(o->getComponent<SDL_FRect*>("collisionBox"), p->getComponent<SDL_FRect*>("collisionBox"))) { //If the collision boxes for the objects overlap
-					collisions.push_back({ o, p }); //Add objects to the 2D array
+					Event* collision = new Event("Collision");
+					setComponent(collision, "collider", o);
+					setComponent(collision, "collidee", p);
+					event.queueEvent(collision);//collisions.push_back({ o, p }); //Add objects to the 2D array
 				}
 			}
 		}

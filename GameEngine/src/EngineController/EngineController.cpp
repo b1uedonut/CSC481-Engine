@@ -1,6 +1,7 @@
 #include "EngineController.h"
+#include "../Event/EventManager.h"
 
-SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEventFunc) {
+SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEventFunc, std::function<void(Object*, Object*)> collisionEventFunc) {
 
     if (argc > 1 && std::string(argv[1]) == "server") { //Run in command line with the server parameter on the first game engine call. 
         reply_handler(); //We don't run on a seperate thread so that server is seperated from the clients
@@ -29,6 +30,7 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
     timeLineInstance = new Timeline();
     timeLineInstance->init();
 
+    setCollisionFunction(collisionEventFunc);
     subscribeInputEvent(inputEventFunc);
     subscribeCollisionEvent();
     subscribeSpawnEvent();

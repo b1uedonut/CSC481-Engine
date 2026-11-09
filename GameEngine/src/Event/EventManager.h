@@ -10,7 +10,7 @@
 #include "../Object/ObjectHandler.h"
 #include <queue>
 
-using eventComponent = std::variant<SDL_Scancode, float>;
+using eventComponent = std::variant<SDL_Scancode, float, Object*>;
 
 class Event {
 public:
@@ -42,6 +42,7 @@ class EventManager {
 public:
 
     using Handler = std::function<void(Event *)>;
+
 
     // Subscribe a handler to a specific event
     // eventName: The name of the event (e.g., "CollisionEvent")
@@ -83,10 +84,13 @@ private:
     static std::queue< Event * > m_eventQueue;
 
     static Handler inputHandler;
+    
 };
 
 
 static EventManager event;
+static std::function<void(Object*, Object*)> collisionEventFunction;
+void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc);
 
 void subscribeInputEvent(std::function<void(Event*)>);
 void subscribeDeathEvent();

@@ -47,68 +47,84 @@ void subscribeInputEvent(std::function<void(Event *)> inputHandler) {
     event.subscribe("Input", inputHandler);
 }
 
+void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc) {
+    collisionEventFunction = collisionEventFunc;
+}
+
 void onObjectCollision(Event* event) {
-    std::list<std::list<Object*>> collides = checkCollisions();
-    if (!collides.empty()) {
-        for (auto o : collides) {
-            Object* collider = o.front();
-            Object* collidee = o.back();
+    Object* collider = event->getComponent<Object*>("collider");
+    Object* collidee = event->getComponent<Object*>("collidee");
 
-            float left = (collider->posX + collider->width) - collidee->posX;
-            float right = (collidee->posX + collidee->width) - collider->posX;
-            float up = (collider->posY + collider->height) - collidee->posY;
-            float down = (collidee->posY + collidee->height) - collider->posY;
+    float left = (collider->posX + collider->width) - collidee->posX;
+    float right = (collidee->posX + collidee->width) - collider->posX;
+    float up = (collider->posY + collider->height) - collidee->posY;
+    float down = (collidee->posY + collidee->height) - collider->posY;
 
-            float minX = 0;
-            float minY = 0;
-            float min = 0;
+    float minX = 0;
+    float minY = 0;
+    float min = 0;
 
-            if (left < right) {
-                minX = left;
-            }
-            else {
-                minX = right;
-            }
+    if (left < right) {
+        minX = left;
+    }
+    else {
+        minX = right;
+    }
 
-            if (up < down) {
-                minY = up;
-            }
-            else {
-                minY = down;
-            }
+    if (up < down) {
+        minY = up;
+    }
+    else {
+        minY = down;
+    }
 
-            if (minX < minY) {
-                min = minX;
-            }
-            else {
-                min = minY;
-            }
+    if (minX < minY) {
+        min = minX;
+    }
+    else {
+        min = minY;
+    }
 
-            if (min == up) {
-                collider->posY = (collidee->posY - collider->height); // Up
-                if (hasComponent(collider, "targetPosY")) {
-                    setComponent(collider, "targetPosY", collidee->posY - collider->height);
-                }
-            }
-            else if (min == left) {
-                collider->posX = (collidee->posX - collider->width); // Left
-            }
-            else if (min == right) {
-                collider->posX = (collidee->posX + collidee->width); // Right
-            }
-            else if (min == down) {
-                collider->posY = (collidee->posY + collidee->height); // Down
-            }
+    if (min == up) {
+        collider->posY = (collidee->posY - collider->height); // Up
+        if (hasComponent(collider, "targetPosY")) {
+            setComponent(collider, "targetPosY", collidee->posY - collider->height);
         }
     }
+    else if (min == left) {
+        collider->posX = (collidee->posX - collider->width); // Left
+    }
+    else if (min == right) {
+        collider->posX = (collidee->posX + collidee->width); // Right
+    }
+    else if (min == down) {
+        collider->posY = (collidee->posY + collidee->height); // Down
+    }
+    collisionEventFunction(collider, collidee);
     delete event;
 }
 
-void subscribeCollisionEvent() {
+void subscribeCollisionEvent(std::function<void(Event*)> inputHandler) {
 	event.subscribe("Collision", onObjectCollision);
 }
 
 void onPlayerSpawn(Event* event) {
+    if (hasComponent(player, "spawnPointX") && hasComponent(player, "spawnPointY")) {
+        player->posX = player->getComponent<float>("spawnPointX");
+        player->posY = player->getComponent<float>("spawnPointY");
+
+        if (hasComponent(player, "targetPosX") && hasComponent(player, "targetPosY")) {
+            setComponent(player, "targetPosX", player->getComponent<float>("spawnPointX"));
+            setComponent(player, "targetPosY", player->getComponent<float>("spawnPointY"));
+        }
+
+        if (hasComponent(player, "collisionBox")) {
+            SDL_FRect* collisionBox = player->getComponent<SDL_FRect*>("collisionBox");
+            collisionBox->x = player->posX;
+            collisionBox->y = player->posY;
+            setComponent(player, "collisionBox", collisionBox);
+        }
+    }
     delete event;
 }
 
