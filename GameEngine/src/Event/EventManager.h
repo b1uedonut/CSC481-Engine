@@ -12,18 +12,19 @@
 
 using eventComponent = std::variant<SDL_Scancode, float, Object*>;
 
+//Class for event objects
 class Event {
 public:
-    const char* name;
+    const char* name; //Event name
 
-    std::map<std::string, eventComponent> eventComponents;
+    std::map<std::string, eventComponent> eventComponents; //The map of components each event has
 
-    Event(const char* name) {
+    Event(const char* name) { //Event constructor
         this->name = name;
     }
 
     template <typename T>
-    T getComponent(const std::string& key) {
+    T getComponent(const std::string& key) { //Gets the components from the eventComponents map
         return std::get<T>(eventComponents.at(key));
     }
 };
@@ -32,8 +33,6 @@ public:
 void setComponent(Event* obj, const std::string& key, eventComponent value); //set given component for object
 
 bool hasComponent(Event* obj, const std::string& key); //return bool on whether given component key is stored for the object
-
-extern std::list<Event*> events;
 
 // EventManager class: Handles event subscription and emission
 // This is a simple event system where components can subscribe to events by name
@@ -51,10 +50,12 @@ public:
         listeners[name].push_back(handler);
     }
 
+    //Queue a new event to our event queue
     void queueEvent(Event* event) {
         m_eventQueue.push(event);
     }
 
+    //Process each event on the queue
     void processEvents() {
 
         // 1. Get the number of events *currently* in the queue.
@@ -80,19 +81,14 @@ public:
     }
 
 private:
-    static std::unordered_map<std::string, std::vector<Handler>> listeners;
-    static std::queue< Event * > m_eventQueue;
-
-    static Handler inputHandler;
-    
+    static std::unordered_map<std::string, std::vector<Handler>> listeners; //List of event handlers
+    static std::queue< Event * > m_eventQueue; //Queue of events
 };
 
 
-static EventManager event;
-static std::function<void(Object*, Object*)> collisionEventFunction;
-//void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc);
+static EventManager event; //The event manager we are using to subscribe and emit events
 
-void subscribeInputEvent(std::function<void(Event*)>);
-void subscribeDeathEvent();
-void subscribeCollisionEvent(std::function<void(Event*)>);
-void subscribeSpawnEvent();
+void subscribeInputEvent(std::function<void(Event*)>); //Subscribes a new handler to the input event
+void subscribeDeathEvent(std::function<void(Event*)>); //Subscribes a new handler to the death event
+void subscribeCollisionEvent(std::function<void(Event*)>); //Subscribes a new handler to the collision event
+void subscribeSpawnEvent(std::function<void(Event*)>); //Subscribes a new handler to the spawn event

@@ -17,6 +17,7 @@ static bool freezePlayer;
 extern Object* player;
 // Pointer to this clients platform
 extern Object* platform;
+// Pointer to the platform sprite
 extern Sprite* platformSprite;
 
 //call this to to set pointer to this client's player 
@@ -27,7 +28,9 @@ Object* getPlayer();
 void setPlatform(Object* platform);
 //call this to to get pointer to this client's player 
 Object* getPlatform();
+//Sets the platform sprite so that server knows what to look for
 void setPlatformSprite(Sprite* mainPlatform);
+//Gets the platform sprite
 Sprite* getPlatformSprite();
 
 Object* createObjects(const char* name, int width, int height, float posX, float posY, bool isMovable, bool dynamicPlatform); // Create objects and assign them to their lists

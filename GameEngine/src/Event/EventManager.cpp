@@ -3,53 +3,21 @@
 #include "../IO/IO.h"
 #include "../Client/Client.h"
 
-std::list<Event*> events;
 std::unordered_map<std::string, std::vector<std::function<void(Event*)>>> EventManager::listeners;
 std::queue< Event* > EventManager::m_eventQueue;
 
-//void onPlayerDeath(Event* event) {
-//	SDL_Log("deathEvent");
-//	if (player != nullptr)
-//		killPlayer(player);
-//	delete event;
-//}
-
-void subscribeDeathEvent() {
-	event.subscribe("Death", onPlayerDeath);
+void subscribeDeathEvent(std::function<void(Event*)> deathHandler) { //Subscribe a new death event
+    if (deathHandler == NULL) { //If the function is NULL, subscribe the default
+        event.subscribe("Death", onPlayerDeath);
+    }
+    else { //Else subscribe the custom function
+        event.subscribe("Death", deathHandler);
+    }
 }
 
-//void onPlayerInput(Event* event) {
-//	SDL_Log("onPlayerInput");
-//	if (hasComponent(event, "KeyCode")) {
-//        SDL_Scancode key = event->getComponent<SDL_Scancode>("KeyCode");
-//        if (isKeyPressed(SDL_SCANCODE_W)) {
-//            SDL_Log("Up");
-//            //
-//        }
-//        else if (key == SDL_SCANCODE_A) {
-//            SDL_Log("Left");
-//            //
-//        }
-//        else if (key == SDL_SCANCODE_S) {
-//            SDL_Log("Down");
-//            //
-//        }
-//        else if (key == SDL_SCANCODE_D) {
-//            SDL_Log("Right");
-//            //
-//        }
-//	}
-//
-//	delete event;
-//}
-
-void subscribeInputEvent(std::function<void(Event *)> inputHandler) {
+void subscribeInputEvent(std::function<void(Event *)> inputHandler) { //Subscribe a new input event, there is no default
     event.subscribe("Input", inputHandler);
 }
-
-//void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc) {
-//    collisionEventFunction = collisionEventFunc;
-//}
 
 void onObjectCollision(Event* event) {
     Object* collider = event->getComponent<Object*>("collider");
@@ -145,8 +113,13 @@ void onPlayerSpawn(Event* event) {
     delete event;
 }
 
-void subscribeSpawnEvent() {
-    event.subscribe("Spawn", onPlayerSpawn);
+void subscribeSpawnEvent(std::function<void(Event*)> spawnHandler) {
+    if (spawnHandler == NULL) {
+        event.subscribe("Spawn", onPlayerSpawn);
+    }
+    else {
+        event.subscribe("Spawn", spawnHandler);
+    }
 }
 
 void setComponent(Event* event, const std::string& key, eventComponent value) {

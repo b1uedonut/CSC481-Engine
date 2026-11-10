@@ -3,5 +3,5 @@
 #include <cstdlib>
 #include "../Event/EventManager.h"
 
-void keyPressed();
+void keyPressed(); //Checks if any key is pressed then creates an event and queues it
 bool isKeyPressed(SDL_Scancode scanCode); // Returns whether a keyboard button is pressed

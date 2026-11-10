@@ -7,8 +7,8 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
         reply_handler(); //We don't run on a seperate thread so that server is seperated from the clients
     }
 
-	running = true;
-	startThreads();
+	running = true; //Start main game loop
+	startThreads(); //Start thread pool
 
     // Initialize the SDL library
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -27,32 +27,32 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
         return NULL;
     }
 
+    //Initialize the timeline
     timeLineInstance = new Timeline();
     timeLineInstance->init();
 
-    //setCollisionFunction(collisionEventFunc);
+    //Subscribe all the events
     subscribeInputEvent(inputEventFunc);
     subscribeCollisionEvent(collisionEventFunc);
     subscribeCollisionEvent(NULL);
-    subscribeSpawnEvent();
-    subscribeDeathEvent();
+    subscribeSpawnEvent(NULL);
+    subscribeDeathEvent(NULL);
 
     return renderer;
 }
 
 void update() {
-    keyPressed();
-    timeLineInstance->update();
-    checkCollisions();
-    //SDL_Log("delta: %f", timeLineInstance->getDelta());
-    updateObjects(timeLineInstance->getDelta());
-    event.processEvents();
+    keyPressed(); //Find and queue key presses to the event list
+    checkCollisions(); //Find and queue collisions to the event list
+    timeLineInstance->update(); //Updates the timeline
+    updateObjects(timeLineInstance->getDelta()); //Updates all objects
+    event.processEvents(); //Processes events
 }
 
 void end(SDL_Renderer* renderer) {
-	running = false;
-	endThreads();
-	destroyObjects();
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
+	running = false; //End main game loop
+	endThreads(); //Destroy thread pool
+	destroyObjects(); //Destroy all objects
+    SDL_DestroyRenderer(renderer); //Destroy renderer
+    SDL_DestroyWindow(window); //Destroy window
 }
