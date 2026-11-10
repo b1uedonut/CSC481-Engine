@@ -67,10 +67,10 @@ std::list<std::list<Object*>> checkCollisions() {
 			if (hasComponent(o, "collisionBox") && hasComponent(p, "collisionBox")) {
 
 				if (SDL_HasRectIntersectionFloat(o->getComponent<SDL_FRect*>("collisionBox"), p->getComponent<SDL_FRect*>("collisionBox"))) { //If the collision boxes for the objects overlap
-					Event* collision = new Event("Collision");
-					setComponent(collision, "collider", o);
-					setComponent(collision, "collidee", p);
-					event.queueEvent(collision);//collisions.push_back({ o, p }); //Add objects to the 2D array
+					Event* collision = new Event("Collision"); // Sets up event for the collision
+					setComponent(collision, "collider", o); // Passes collider object to event
+					setComponent(collision, "collidee", p); // Passes collidee object to event
+					event.queueEvent(collision); // Queue collision event
 				}
 			}
 		}
