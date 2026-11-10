@@ -20,13 +20,15 @@ void subscribeInputEvent(std::function<void(Event *)> inputHandler) { //Subscrib
 }
 
 void onObjectCollision(Event* event) {
-    Object* collider = event->getComponent<Object*>("collider");
-    Object* collidee = event->getComponent<Object*>("collidee");
+    Object* collider = event->getComponent<Object*>("collider"); // Gets collider from event
+    Object* collidee = event->getComponent<Object*>("collidee"); // Gets collidee from event
 
+    // Check if object has collision
     if (hasComponent(collider, "noCol") || hasComponent(collidee, "noCol")) {
         return;
     }
 
+    // Calculates object displacements
     float left = (collider->posX + collider->width) - collidee->posX;
     float right = (collidee->posX + collidee->width) - collider->posX;
     float up = (collider->posY + collider->height) - collidee->posY;
@@ -57,12 +59,14 @@ void onObjectCollision(Event* event) {
         min = minY;
     }
     
+    // Sets object onBlock boolean flag
     if (min != up) {
         if (hasComponent(collider, "onBlock")) {
             setComponent(collider, "onBlock", false);
         }
     }
 
+    // Updates object Y position if onBlock
     if (min == up) {
         collider->posY = (collidee->posY - collider->height); // Up
         if (hasComponent(collider, "targetPosY")) {
@@ -84,6 +88,7 @@ void onObjectCollision(Event* event) {
     delete event;
 }
 
+// Subscribe a new collision event, passing in default handler if no special case function given to collision
 void subscribeCollisionEvent(std::function<void(Event*)> collisionHandler) {
     if (collisionHandler == NULL) {
         event.subscribe("Collision", onObjectCollision);
@@ -93,6 +98,7 @@ void subscribeCollisionEvent(std::function<void(Event*)> collisionHandler) {
     }
 }
 
+// Spawn player at its stored spawn point
 void onPlayerSpawn(Event* event) {
     if (hasComponent(player, "spawnPointX") && hasComponent(player, "spawnPointY")) {
         player->posX = player->getComponent<float>("spawnPointX");
@@ -113,6 +119,7 @@ void onPlayerSpawn(Event* event) {
     delete event;
 }
 
+// Subscribe spawn event with player spawn as default
 void subscribeSpawnEvent(std::function<void(Event*)> spawnHandler) {
     if (spawnHandler == NULL) {
         event.subscribe("Spawn", onPlayerSpawn);
