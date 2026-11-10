@@ -94,6 +94,7 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
                 }
             }
         }
+        //check for event appended to clinet message
         std::string eventName, componentCount;
         if (std::getline(ss, eventName, ',') &&
             std::getline(ss, componentCount, ',')) {
@@ -107,8 +108,10 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
                 float spawnY = 100;
                 //handle components sent
                 for (int i = 0; i < componentAmount; ++i) {
+                    //retrieve components expected
                     if (std::getline(ss, componentName, ',') &&
                         std::getline(ss, componentValue, ',')) {
+                        //in this case for death, retrieve spawn x and y values
                         if (componentName == "SpawnPointX") {
                             spawnX = stof(componentValue);
                         }
@@ -118,6 +121,7 @@ void dedicatedClientWorker(std::string tcpEndpoint, int assignedObjectId) {
                     }
                 }
                 {
+                    //for death event, we want to set the matching player's position sent from client to their spawn on death 
                     std::lock_guard<std::mutex> lock(serverPositionsMutex);
                     for (const auto& pos : currentPositions) {
                         if (hasComponent(pos, "type") && pos->getComponent<int>("type") == PLAYER && pos->objectId == assignedObjectId) {

@@ -4,6 +4,7 @@
 std::mutex objectsListLock;
 Event* currentEvent = nullptr;
 
+//networked event handler (we chose death event) that sets currentEvent pointer to the passed event
 void onPlayerDeath(Event* event) {
     currentEvent = event;
 }
@@ -62,6 +63,7 @@ void request_client(Object* object, float* offset) {
 
         toServer = std::format("{},{},{},{}", localObjectId, xCoord, yCoord, PLAYER);
         
+        //check if there is a pointer to a networked event, if so append event info to server message
         if (currentEvent != nullptr) {
             //append event name
             toServer.append(",");
@@ -99,6 +101,7 @@ void request_client(Object* object, float* offset) {
             }
         }
 
+        //end message with semi-colon regardless of event or not
         toServer.append(";");
 
         zmq::message_t request(toServer.size());

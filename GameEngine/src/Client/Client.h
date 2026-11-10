@@ -28,6 +28,7 @@
 //mutex lock for handling objects list
 extern std::mutex objectsListLock;
 
+//global event pointer for client to hold a networked event to send to server
 extern Event* currentEvent;
 
 /*
