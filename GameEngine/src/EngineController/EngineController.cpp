@@ -33,7 +33,9 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
 
     //Subscribe all the events
     subscribeInputEvent(inputEventFunc);
-    subscribeCollisionEvent(collisionEventFunc);
+
+    if (collisionEventFunc != NULL)
+        subscribeCollisionEvent(collisionEventFunc);
     subscribeCollisionEvent(NULL);
     subscribeSpawnEvent(NULL);
     subscribeDeathEvent(NULL);
