@@ -12,7 +12,7 @@ static SDL_Window* window; //The window the game is running in
 const int WINDOW_WIDTH = 1920;  /*  Width of the game window to be created*/
 const int WINDOW_HEIGHT = 1080; /*  Height of the game window to be created*/
 
-SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEventFunc, std::function<void(Object*, Object*)> collisionEventFunc); //For the general starting behavior needed for the game engine
+SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEventFunc, std::function<void(Event*)> collisionEventFunc); //For the general starting behavior needed for the game engine
 
 void update(); //For the general update behavior needed for the game engine
 

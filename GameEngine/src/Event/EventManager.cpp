@@ -47,13 +47,17 @@ void subscribeInputEvent(std::function<void(Event *)> inputHandler) {
     event.subscribe("Input", inputHandler);
 }
 
-void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc) {
-    collisionEventFunction = collisionEventFunc;
-}
+//void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc) {
+//    collisionEventFunction = collisionEventFunc;
+//}
 
 void onObjectCollision(Event* event) {
     Object* collider = event->getComponent<Object*>("collider");
     Object* collidee = event->getComponent<Object*>("collidee");
+
+    if (hasComponent(collider, "noCol") || hasComponent(collidee, "noCol")) {
+        return;
+    }
 
     float left = (collider->posX + collider->width) - collidee->posX;
     float right = (collidee->posX + collidee->width) - collider->posX;
@@ -84,11 +88,20 @@ void onObjectCollision(Event* event) {
     else {
         min = minY;
     }
+    
+    if (min != up) {
+        if (hasComponent(collider, "onBlock")) {
+            setComponent(collider, "onBlock", false);
+        }
+    }
 
     if (min == up) {
         collider->posY = (collidee->posY - collider->height); // Up
         if (hasComponent(collider, "targetPosY")) {
             setComponent(collider, "targetPosY", collidee->posY - collider->height);
+        }
+        if (hasComponent(collider, "onBlock")) {
+            setComponent(collider, "onBlock", true);
         }
     }
     else if (min == left) {
@@ -100,12 +113,16 @@ void onObjectCollision(Event* event) {
     else if (min == down) {
         collider->posY = (collidee->posY + collidee->height); // Down
     }
-    collisionEventFunction(collider, collidee);
     delete event;
 }
 
-void subscribeCollisionEvent(std::function<void(Event*)> inputHandler) {
-	event.subscribe("Collision", onObjectCollision);
+void subscribeCollisionEvent(std::function<void(Event*)> collisionHandler) {
+    if (collisionHandler == NULL) {
+        event.subscribe("Collision", onObjectCollision);
+    }
+    else {
+        event.subscribe("Collision", collisionHandler);
+    }
 }
 
 void onPlayerSpawn(Event* event) {

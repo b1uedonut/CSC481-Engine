@@ -90,9 +90,9 @@ private:
 
 static EventManager event;
 static std::function<void(Object*, Object*)> collisionEventFunction;
-void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc);
+//void setCollisionFunction(std::function<void(Object*, Object*)> collisionEventFunc);
 
 void subscribeInputEvent(std::function<void(Event*)>);
 void subscribeDeathEvent();
-void subscribeCollisionEvent();
+void subscribeCollisionEvent(std::function<void(Event*)>);
 void subscribeSpawnEvent();
