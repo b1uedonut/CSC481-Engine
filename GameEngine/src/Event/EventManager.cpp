@@ -74,12 +74,21 @@ void onObjectCollision(Event* event) {
     }
     else if (min == left) {
         collider->posX = (collidee->posX - collider->width); // Left
+        if (hasComponent(collider, "targetPosX")) {
+            setComponent(collider, "targetPosX", collidee->posX - collider->width);
+        }
     }
     else if (min == right) {
         collider->posX = (collidee->posX + collidee->width); // Right
+        if (hasComponent(collider, "targetPosX")) {
+            setComponent(collider, "targetPosX", collidee->posX + collidee->width);
+        }
     }
     else if (min == down) {
         collider->posY = (collidee->posY + collidee->height); // Down
+        if (hasComponent(collider, "targetPosY")) {
+            setComponent(collider, "targetPosY", collidee->posY + collidee->height);
+        }
     }
     delete event;
 }
