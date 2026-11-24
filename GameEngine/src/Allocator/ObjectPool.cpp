@@ -1,28 +1,29 @@
-#include "BulletPool.h"
+#include "ObjectPool.h"
 #include <new>  // For placement new
 #include <SDL3/SDL.h>
 
-BulletPool::BulletPool(int slotSize, int numSlots)
+ObjectPool::ObjectPool(int slotSize, int numSlots)
     : alloc(slotSize, numSlots), activeCount(0), capacity(numSlots) {
     // Dynamically allocate the array for tracking active IDs
     activeIDs = new int[numSlots];
 }
 
-BulletPool::~BulletPool() {
-    // Manually destruct any remaining active bullets
+ObjectPool::~ObjectPool() {
+    // Manually destruct any remaining active Objects
     for (int i = 0; i < activeCount; ++i) {
         int id = activeIDs[i];
-        Bullet* bullet = reinterpret_cast<Bullet*>(alloc.getPtr(id));
-        bullet->~Bullet();
+        Object* object = reinterpret_cast<Object*>(alloc.getPtr(id));
+        objects.remove(object);
+        destroyObject(object);
     }
     // Free the tracking array
     delete[] activeIDs;
 }
 
-Bullet* BulletPool::spawn(float x, float y, float vx, float vy) {
+Object* ObjectPool::spawn(const char* name, int objectID, int width, int height, float posX, float posY) {
     // Check if the pool is already at capacity
     if (activeCount >= capacity) {
-        SDL_Log("BulletPool FULL! Cannot spawn more bullets.");
+        SDL_Log("ObjectPool FULL! Cannot spawn more Objects.");
         return nullptr;
     }
 
@@ -37,45 +38,46 @@ Bullet* BulletPool::spawn(float x, float y, float vx, float vy) {
     // Get a pointer to the allocated memory
     void* mem = alloc.getPtr(id);
 
-    // Use placement new to construct a Bullet object at the memory location
-    Bullet* bullet = new (mem) Bullet(x, y, vx, vy);
+    // Use placement new to construct a Object object at the memory location
+    Object* object = new (mem) Object(name, objectID, width, height, posX, posY);
+    objects.push_front(object);
 
-    // Add the new bullet's ID to the active list
+    // Add the new Object's ID to the active list
     activeIDs[activeCount++] = id;
 
-    return bullet;
+    return object;
 }
 
-void BulletPool::update(float dt) {
-    // Iterate through active bullets and update them
-    for (int i = 0; i < activeCount; ) {
-        int id = activeIDs[i];
-        Bullet* bullet = reinterpret_cast<Bullet*>(alloc.getPtr(id));
+void ObjectPool::update(float dt) {
+    //// Iterate through active Objects and update them
+    //for (int i = 0; i < activeCount; ) {
+    //    int id = activeIDs[i];
+    //    Object* object = reinterpret_cast<Object*>(alloc.getPtr(id));
 
-        bullet->update(dt);
+    //    object->update(dt);
 
-        // If bullet is no longer active, clean it up
-        if (!bullet->active) {
-            // 1. Explicitly call the destructor
-            bullet->~Bullet();
-            // 2. Free the memory slot
-            alloc.freeSlot(id);
-            // 3. Remove from active list using swap-and-pop
-            activeIDs[i] = activeIDs[activeCount - 1];
-            activeCount--;
-            // Do not increment 'i' since we need to check the swapped element
-        }
-        else {
-            i++; // Increment only if no removal occurred
-        }
-    }
+    //    // If Object is no longer active, clean it up
+    //    if (!object->active) {
+    //        // 1. Explicitly call the destructor
+    //        object->~Object();
+    //        // 2. Free the memory slot
+    //        alloc.freeSlot(id);
+    //        // 3. Remove from active list using swap-and-pop
+    //        activeIDs[i] = activeIDs[activeCount - 1];
+    //        activeCount--;
+    //        // Do not increment 'i' since we need to check the swapped element
+    //    }
+    //    else {
+    //        i++; // Increment only if no removal occurred
+    //    }
+    //}
 }
 
-void BulletPool::render(SDL_Renderer* renderer) {
-    // Render all active bullets
-    for (int i = 0; i < activeCount; i++) {
-        int id = activeIDs[i];
-        Bullet* bullet = reinterpret_cast<Bullet*>(alloc.getPtr(id));
-        bullet->render(renderer);
-    }
+void ObjectPool::render(SDL_Renderer* renderer) {
+    //// Render all active Objects
+    //for (int i = 0; i < activeCount; i++) {
+    //    int id = activeIDs[i];
+    //    Object* object = reinterpret_cast<Object*>(alloc.getPtr(id));
+    //    object->sprite->render(renderer);
+    //}
 }

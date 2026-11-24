@@ -1,38 +1,39 @@
 #pragma once
-#ifndef BULLETPOOL_HPP
-#define BULLETPOOL_HPP
+#ifndef ObjectPOOL_HPP
+#define ObjectPOOL_HPP
 
 #include "../Object/Object.h"
+#include "../Object/ObjectHandler.h"
 #include "CustomAllocator.h"
 
 /**
- * BulletPool: Manages a pool of bullets using a custom allocator
+ * ObjectPool: Manages a pool of Objects using a custom allocator
  */
-class BulletPool {
+class ObjectPool {
 public:
     /**
-     * Constructor: Initialize the bullet pool
+     * Constructor: Initialize the Object pool
      */
-    BulletPool(int slotSize, int numSlots);
+    ObjectPool(int slotSize, int numSlots);
 
     /**
      * Destructor: Cleans up pool resources
      */
-    ~BulletPool();
+    ~ObjectPool();
 
     /**
-     * Spawn a new bullet
-     * @return Pointer to new bullet, or nullptr if pool is full
+     * Spawn a new Object
+     * @return Pointer to new Object, or nullptr if pool is full
      */
-    Bullet* spawn(float x, float y, float vx, float vy);
+    Object* spawn(const char* name, int objectID, int width, int height, float posX, float posY);
 
     /**
-     * Update all active bullets
+     * Update all active Objects
      */
     void update(float dt);
 
     /**
-     * Render all active bullets
+     * Render all active Objects
      */
     void render(SDL_Renderer* renderer);
 
@@ -46,8 +47,8 @@ public:
 private:
     CustomAllocator alloc;
     int* activeIDs;       // Dynamically allocated array of active IDs
-    int activeCount;      // Number of active bullets
+    int activeCount;      // Number of active Objects
     int capacity;         // Total pool capacity
 };
 
-#endif // BULLETPOOL_HPP
+#endif // ObjectPOOL_HPP
