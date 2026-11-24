@@ -10,7 +10,7 @@
 #include "../Object/ObjectHandler.h"
 #include <queue>
 
-using eventComponent = std::variant<SDL_Scancode, float, Object*>;
+using eventComponent = std::variant<SDL_Scancode, float, Object*, int, std::list<SDL_Scancode>>;
 
 //Class for event objects
 class Event {
