@@ -9,14 +9,14 @@ ObjectPool::ObjectPool(int slotSize, int numSlots)
 }
 
 ObjectPool::~ObjectPool() {
-    // Manually destruct any remaining active Objects
-    for (int i = 0; i < activeCount; ++i) {
-        int id = activeIDs[i];
-        Object* object = reinterpret_cast<Object*>(alloc.getPtr(id));
-        objects.remove(object);
-        destroyObject(object);
-    }
-    // Free the tracking array
+    //// Manually destruct any remaining active Objects
+    //for (int i = 0; i < activeCount; ++i) {
+    //    int id = activeIDs[i];
+    //    Object* object = reinterpret_cast<Object*>(alloc.getPtr(id));
+    //    objects.remove(object);
+    //    destroyObject(object);
+    //}
+    //// Free the tracking array
     delete[] activeIDs;
 }
 
