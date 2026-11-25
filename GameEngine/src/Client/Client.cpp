@@ -90,6 +90,9 @@ void request_client(Object* object, float* offset) {
                     else if constexpr (std::is_same_v<T, std::string>) {
                         toServer.append(arg);
                     }
+                    else if constexpr (std::is_same_v <T, std::list<SDL_Scancode>>) {
+                        toServer.append(std::to_string(arg.size()));
+                    }
                     else if constexpr (std::is_same_v<T, Object*>) {
                         toServer.append(arg->name);
                     }
