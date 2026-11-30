@@ -82,7 +82,7 @@ void drawSprite(SDL_Renderer* renderer, float x, float y, Sprite* sprite) {
     }
 
     //Set Background to Blue
-    SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+    SDL_SetRenderDrawColor(renderer, 112, 197, 206, 255);
 
     //Clear Screen
     

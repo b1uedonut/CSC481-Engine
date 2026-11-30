@@ -101,6 +101,26 @@ void teleportObjects(float offset) {
 	}
 }
 
+void teleportObject(Object* obj, float offset) {
+	obj->posX += (offset);
+
+	if (hasComponent(obj, "collisionBox")) {
+		SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
+		collisionBox->x += (offset);
+		setComponent(obj, "collisionBox", collisionBox);
+	}
+}
+
+void teleportObjectY(Object* obj, float newPos) {
+	obj->posY = (newPos);
+
+	if (hasComponent(obj, "collisionBox")) {
+		SDL_FRect* collisionBox = obj->getComponent<SDL_FRect*>("collisionBox");
+		collisionBox->y = (newPos);
+		setComponent(obj, "collisionBox", collisionBox);
+	}
+}
+
 void killPlayer(Object* player) {
 	if (hasComponent(player, "spawnPointX") && hasComponent(player, "spawnPointY")) {
 		player->posX = player->getComponent<float>("spawnPointX");

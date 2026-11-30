@@ -28,16 +28,6 @@ public:
     Object* spawn(const char* name, int objectID, int width, int height, float posX, float posY);
 
     /**
-     * Update all active Objects
-     */
-    void update(float dt);
-
-    /**
-     * Render all active Objects
-     */
-    void render(SDL_Renderer* renderer);
-
-    /**
      * Get pool statistics
      */
     int getActiveCount() const { return activeCount; }

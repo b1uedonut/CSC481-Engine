@@ -21,7 +21,7 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
     SDL_Renderer* renderer = nullptr;
 
     // Initialize the window and renderer using SDL method
-    if (!SDL_CreateWindowAndRenderer("Feeling Loopy", WINDOW_WIDTH, WINDOW_HEIGHT, 0, &window, &renderer)) {
+    if (!SDL_CreateWindowAndRenderer("Group 5 - Game ", WINDOW_WIDTH, WINDOW_HEIGHT, 0, &window, &renderer)) {
         SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
         SDL_Quit();
         return NULL;
@@ -34,11 +34,11 @@ SDL_Renderer* start(int argc, char* argv[1], std::function<void(Event*)> inputEv
     //Subscribe all the events
     subscribeInputEvent(inputEventFunc);
 
-    if (collisionEventFunc != NULL)
+    if (collisionEventFunc != NULL) //Subscribe custom collision function, if applicable
         subscribeCollisionEvent(collisionEventFunc);
-    subscribeCollisionEvent(NULL);
-    subscribeSpawnEvent(NULL);
-    subscribeDeathEvent(NULL);
+    subscribeCollisionEvent(NULL); //Subscribe default collision function
+    subscribeSpawnEvent(NULL); //Subscribe default spawn function
+    subscribeDeathEvent(NULL); //Subscribe default death function
 
     return renderer;
 }
