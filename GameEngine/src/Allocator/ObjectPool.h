@@ -28,6 +28,12 @@ public:
     Object* spawn(const char* name, int objectID, int width, int height, float posX, float posY);
 
     /**
+    * Destroy an object
+    * @param obj Object representing the object we are destorying 
+    */
+    void destroyObj(Object* obj);
+
+    /**
      * Get pool statistics
      */
     int getActiveCount() const { return activeCount; }

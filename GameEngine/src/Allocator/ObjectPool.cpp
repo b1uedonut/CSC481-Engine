@@ -32,11 +32,27 @@ Object* ObjectPool::spawn(const char* name, int objectID, int width, int height,
     void* mem = alloc.getPtr(id);
 
     // Use placement new to construct a Object object at the memory location
-    Object* object = new (mem) Object(name, objectID, width, height, posX, posY);
+    Object* object = new (mem) Object(name, id, width, height, posX, posY);
     objects.push_front(object); //Push the new object to the list of objects
 
     // Add the new Object's ID to the active list
     activeIDs[activeCount++] = id;
 
     return object;
+}
+
+void ObjectPool::destroyObj(Object* obj) {
+    for (int i = 0; i < activeCount; i++) {
+        if (activeIDs[i] == obj->objectId) {
+            if (hasComponent(obj, "sprite")) {
+                destroySprite(obj->getComponent<Sprite*>("sprite"));
+            }
+            obj->objComponents.clear();
+
+            alloc.freeSlot(activeIDs[i]);
+            activeIDs[i] = activeIDs[activeCount - 1];
+            activeCount--;
+            return;
+        }
+    }
 }
